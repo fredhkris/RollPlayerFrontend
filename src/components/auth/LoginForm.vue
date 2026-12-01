@@ -1,5 +1,0 @@
-<template>
-  <section>
-    <h2>Log in</h2>
-  </section>
-</template>
