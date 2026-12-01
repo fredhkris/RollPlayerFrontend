@@ -1,7 +1,7 @@
 <template>
-  <CreateGameForm />
+  <GameRoomView />
 </template>
 
 <script setup>
-import CreateGameForm from './components/game/CreateGameForm.vue';
+import GameRoomView from './views/GameRoomView.vue';
 </script>
