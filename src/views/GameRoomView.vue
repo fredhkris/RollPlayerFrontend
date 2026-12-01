@@ -35,7 +35,9 @@ import RollHistory from '../components/game/RollHistory.vue';
 import Scoreboard from '../components/game/Scoreboard.vue';
 import TurnIndicator from '../components/game/TurnIndicator.vue';
 
-const diceRollEndpoint = '/api/diceroll';
+// In production VITE_API_URL points at the Azure API; in dev it is unset and the Vite proxy handles /api.
+const apiBaseUrl = import.meta.env.VITE_API_URL ?? '';
+const diceRollEndpoint = `${apiBaseUrl}/api/diceroll`;
 const diceGameId = 0;
 const gameName = 'Custom game';
 const players = [
