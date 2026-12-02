@@ -1,15 +1,12 @@
 <template>
-  <div class="turn-indicator text-center" role="status">
-    {{ player }}’s turn
-  </div>
+  <div class="turn-indicator text-center" role="status">Tur: {{ playerLabel(playerNumber) }}</div>
 </template>
 
 <script setup>
+import { playerLabel } from '../../game/rolls.js';
+
 defineProps({
-  player: {
-    type: String,
-    required: true,
-  },
+  playerNumber: { type: Number, required: true },
 });
 </script>
 

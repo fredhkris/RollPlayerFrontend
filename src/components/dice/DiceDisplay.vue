@@ -1,32 +1,25 @@
 <template>
-  <section class="text-center" aria-labelledby="roll-heading">
-    <h2 id="roll-heading" class="h5 mb-4">Roll:</h2>
+  <section class="text-center">
+    <h2 class="h5 mb-4">Kast:</h2>
     <output
       class="dice-result mb-4"
       aria-live="polite"
-      :aria-label="value === null ? 'No roll yet' : `Roll result: ${value}`"
+      :aria-label="value === null ? 'Intet kast endnu' : `Resultat: ${value}`"
     >
       {{ value ?? '-' }}
     </output>
-    <p class="text-secondary mt-3 mb-0">Afventer kast fra spiller {{ playerNumber }}</p>
+    <p class="text-secondary mt-3 mb-0">Afventer kast fra {{ playerLabel(playerNumber) }}</p>
     <p v-if="error" class="text-danger mt-3 mb-0" role="alert">{{ error }}</p>
   </section>
 </template>
 
 <script setup>
+import { playerLabel } from '../../game/rolls.js';
+
 defineProps({
-  value: {
-    type: Number,
-    default: null,
-  },
-  playerNumber: {
-    type: Number,
-    required: true,
-  },
-  error: {
-    type: String,
-    default: '',
-  },
+  value: { type: Number, default: null },
+  playerNumber: { type: Number, required: true },
+  error: { type: String, default: '' },
 });
 </script>
 
