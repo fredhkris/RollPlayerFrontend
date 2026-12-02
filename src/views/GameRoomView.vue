@@ -35,10 +35,16 @@ import RollHistory from '../components/game/RollHistory.vue';
 import Scoreboard from '../components/game/Scoreboard.vue';
 import TurnIndicator from '../components/game/TurnIndicator.vue';
 
+const props = defineProps({
+  gameId: {
+    type: Number,
+    required: true,
+  },
+});
+
 // In production VITE_API_URL points at the Azure API; in dev it is unset and the Vite proxy handles /api.
 const apiBaseUrl = import.meta.env.VITE_API_URL ?? '';
 const diceRollEndpoint = `${apiBaseUrl}/api/diceroll`;
-const diceGameId = 0;
 const gameName = 'Custom game';
 const players = [
   { name: 'Player 1', score: 0 },
@@ -89,7 +95,7 @@ async function loadRolls() {
     }
 
     const gameRolls = data
-      .filter((roll) => roll.diceGameId === diceGameId)
+      .filter((roll) => roll.diceGameId === props.gameId)
       .sort((first, second) => first.id - second.id);
     const validGameRolls = gameRolls.filter((roll) => roll.value >= 1 && roll.value <= 6);
 
