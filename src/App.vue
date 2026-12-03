@@ -1,7 +1,3 @@
 <template>
-  <GameRoomView />
+  <RouterView :key="$route.fullPath" />
 </template>
-
-<script setup>
-import GameRoomView from './views/GameRoomView.vue';
-</script>

@@ -2,17 +2,17 @@
   <main class="container-fluid game-room py-3 py-md-4">
     <div class="row g-3 g-lg-4 align-items-stretch">
       <aside class="col-12 col-md-3 col-lg-2">
-        <Scoreboard :players="players" />
+        <ScoreBoard :players="players" />
       </aside>
 
       <section class="col-12 col-md-6 col-lg-8 game-stage">
         <div class="roll-area">
-          <DiceRoller
-            :value="latestRoll"
+          <DiceDisplay
+            :value="latestRoll?.value ?? null"
             :player-number="currentPlayerNumber"
-            :error="apiError"
+            :error="error"
           />
-          <TurnIndicator :player="currentPlayer" />
+          <TurnIndicator :player-number="currentPlayerNumber" />
         </div>
       </section>
 
@@ -22,110 +22,33 @@
     </div>
 
     <footer class="game-details mt-4 px-2">
-      <p class="mb-3">You are playing: {{ gameName }}</p>
-      <p class="mb-0">Turn: {{ turnNumber }}</p>
+      <p class="mb-3">Du spiller: {{ gameName }}</p>
+      <p class="mb-0">Tur nr.: {{ rolls.length + 1 }}</p>
     </footer>
   </main>
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue';
-import DiceRoller from '../components/dice/DiceRoller.vue';
+import DiceDisplay from '../components/dice/DiceDisplay.vue';
 import RollHistory from '../components/game/RollHistory.vue';
-import Scoreboard from '../components/game/Scoreboard.vue';
+import ScoreBoard from '../components/game/ScoreBoard.vue';
 import TurnIndicator from '../components/game/TurnIndicator.vue';
+import { useDiceRolls } from '../game/useDiceRolls.js';
 
-// In production VITE_API_URL points at the Azure API; in dev it is unset and the Vite proxy handles /api.
-const apiBaseUrl = import.meta.env.VITE_API_URL ?? '';
-const diceRollEndpoint = `${apiBaseUrl}/api/diceroll`;
-const diceGameId = 0;
-const gameName = 'Custom game';
+const props = defineProps({
+  gameId: { type: Number, required: true },
+});
+
+const gameName = 'Standardspil';
 const players = [
-  { name: 'Player 1', score: 0 },
-  { name: 'Player 2', score: 0 },
+  { number: 1, score: 0 },
+  { number: 2, score: 0 },
 ];
-const currentPlayerNumber = ref(1);
-const currentPlayer = computed(() => `Player ${currentPlayerNumber.value}`);
-const latestRoll = ref(null);
-const rolls = ref([]);
-const isLoading = ref(false);
-const apiError = ref('');
-const turnNumber = computed(() => rolls.value.length + 1);
-let pollingTimer;
 
-onMounted(() => {
-  loadRolls();
-  pollingTimer = window.setInterval(loadRolls, 1000);
-});
-
-onUnmounted(() => {
-  window.clearInterval(pollingTimer);
-});
-
-async function loadRolls() {
-  if (isLoading.value) {
-    return;
-  }
-
-  isLoading.value = true;
-
-  try {
-    let response;
-    try {
-      response = await fetch(diceRollEndpoint, {
-        headers: { Accept: 'application/json' },
-      });
-    } catch {
-      throw new Error('Raspberry Pi er frakoblet: API’et kan ikke nås.');
-    }
-
-    if (!response.ok) {
-      throw new Error(`Raspberry Pi er frakoblet: API-fejl ${response.status}.`);
-    }
-
-    const data = await response.json();
-    if (!Array.isArray(data) || !data.every(isDiceRoll)) {
-      throw new Error('API-svaret indeholder ugyldige terningekast.');
-    }
-
-    const gameRolls = data
-      .filter((roll) => roll.diceGameId === diceGameId)
-      .sort((first, second) => first.id - second.id);
-    const validGameRolls = gameRolls.filter((roll) => roll.value >= 1 && roll.value <= 6);
-
-    apiError.value = '';
-    rolls.value = validGameRolls.map((roll, index) => {
-      const previousRollsByPlayer = validGameRolls
-        .slice(0, index)
-        .filter((previousRoll) => previousRoll.playerNumber === roll.playerNumber).length;
-
-      return {
-        player: `Player ${roll.playerNumber}`,
-        value: roll.value,
-        throw: previousRollsByPlayer + 1,
-      };
-    });
-    latestRoll.value = validGameRolls.at(-1)?.value ?? null;
-    const lastPlayerNumber = validGameRolls.at(-1)?.playerNumber;
-    currentPlayerNumber.value = lastPlayerNumber === undefined
-      ? 1
-      : (lastPlayerNumber % players.length) + 1;
-  } catch (error) {
-    apiError.value = error instanceof Error ? error.message : 'Kunne ikke hente terningekast.';
-  } finally {
-    isLoading.value = false;
-  }
-}
-
-function isDiceRoll(roll) {
-  return roll !== null
-    && typeof roll === 'object'
-    && Number.isInteger(roll.id)
-    && Number.isInteger(roll.diceGameId)
-    && Number.isInteger(roll.playerNumber)
-    && Number.isInteger(roll.value)
-    && typeof roll.rolledAt === 'string';
-}
+const { rolls, latestRoll, currentPlayerNumber, error } = useDiceRolls(
+  props.gameId,
+  players.length,
+);
 </script>
 
 <style scoped>

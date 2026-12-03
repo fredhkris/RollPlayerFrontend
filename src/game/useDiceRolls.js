@@ -1,0 +1,40 @@
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { getDiceRolls } from '../api/diceGames.js';
+import { nextPlayerNumber, numberThrowsPerPlayer, rollsForGame } from './rolls.js';
+
+const POLL_INTERVAL_MS = 1000;
+
+export function useDiceRolls(gameId, playerCount) {
+  const rolls = ref([]);
+  const error = ref('');
+  let isLoading = false;
+  let timer;
+
+  async function loadRolls() {
+    if (isLoading) {
+      return;
+    }
+    isLoading = true;
+
+    try {
+      const allRolls = await getDiceRolls();
+      rolls.value = numberThrowsPerPlayer(rollsForGame(allRolls, gameId));
+      error.value = '';
+    } catch (e) {
+      error.value = e.message;
+    } finally {
+      isLoading = false;
+    }
+  }
+
+  onMounted(() => {
+    loadRolls();
+    timer = setInterval(loadRolls, POLL_INTERVAL_MS);
+  });
+  onUnmounted(() => clearInterval(timer));
+
+  const latestRoll = computed(() => rolls.value.at(-1) ?? null);
+  const currentPlayerNumber = computed(() => nextPlayerNumber(latestRoll.value, playerCount));
+
+  return { rolls, latestRoll, currentPlayerNumber, error };
+}
