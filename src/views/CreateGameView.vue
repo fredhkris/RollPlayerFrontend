@@ -2,16 +2,18 @@
   <main class="create-game-page container-fluid min-vh-100 px-3 py-4 py-md-5">
     <header class="create-game-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4 mb-lg-5">
       <div class="d-flex align-items-center gap-3">
-        <span class="create-mark d-inline-flex align-items-center justify-content-center rounded-4" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-            <rect x="3.8" y="3.8" width="16.4" height="16.4" rx="1.4" fill="currentColor"/>
-            <circle cx="8" cy="8" r="1.25" fill="#285b3e"/>
-            <circle cx="16" cy="8" r="1.25" fill="#285b3e"/>
-            <circle cx="12" cy="12" r="1.25" fill="#285b3e"/>
-            <circle cx="8" cy="16" r="1.25" fill="#285b3e"/>
-            <circle cx="16" cy="16" r="1.25" fill="#285b3e"/>
-          </svg>
-        </span>
+        <RouterLink class="create-logo-link" to="/" aria-label="Til forsiden">
+          <span class="create-mark d-inline-flex align-items-center justify-content-center rounded-4" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <rect x="3.8" y="3.8" width="16.4" height="16.4" rx="1.4" fill="currentColor"/>
+              <circle cx="8" cy="8" r="1.25" fill="#285b3e"/>
+              <circle cx="16" cy="8" r="1.25" fill="#285b3e"/>
+              <circle cx="12" cy="12" r="1.25" fill="#285b3e"/>
+              <circle cx="8" cy="16" r="1.25" fill="#285b3e"/>
+              <circle cx="16" cy="16" r="1.25" fill="#285b3e"/>
+            </svg>
+          </span>
+        </RouterLink>
         <div>
           <p class="create-eyebrow text-uppercase fw-semibold mb-2">RollPlay · Terningespil</p>
           <h1 class="h2 fw-bold mb-0">Nyt spil</h1>
@@ -103,6 +105,18 @@ async function submitGame({ endCondition, limit }) {
 
 .create-mark svg {
   transform: rotate(5deg);
+}
+
+.create-logo-link {
+  display: inline-flex;
+  flex: 0 0 auto;
+  border-radius: 1rem;
+  text-decoration: none;
+}
+
+.create-logo-link:focus-visible {
+  outline: 2px solid #a8c8ad;
+  outline-offset: 0.35rem;
 }
 
 .back-link {
