@@ -43,25 +43,13 @@
 </template>
 
 <script setup>
-import { playerLabel } from '../../game/rolls.js';
+import { pipPositions, playerLabel } from '../../game/rolls.js';
 
 defineProps({
   playerRolls: { type: Array, required: true },
   error: { type: String, default: '' },
 });
 
-const pipLayouts = {
-  1: [5],
-  2: [3, 7],
-  3: [3, 5, 7],
-  4: [1, 3, 7, 9],
-  5: [1, 3, 5, 7, 9],
-  6: [1, 3, 4, 6, 7, 9],
-};
-
-function pipPositions(value) {
-  return pipLayouts[value] ?? [];
-}
 </script>
 
 <style scoped>

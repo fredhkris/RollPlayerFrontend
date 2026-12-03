@@ -10,9 +10,19 @@ const routes = [
     path: '/games/:gameId',
     name: 'game-room',
     component: GameRoomView,
-    props: (route) => ({ gameId: Number(route.params.gameId) }),
+    props: (route) => ({
+      gameId: Number(route.params.gameId),
+      endCondition: route.query.endCondition === 'round-limit' ? 'round-limit' : 'target-score',
+      targetScore: positiveInteger(route.query.targetScore, 50),
+      roundLimit: positiveInteger(route.query.roundLimit, 10),
+    }),
   },
 ];
+
+function positiveInteger(value, fallback) {
+  const parsedValue = Number(value);
+  return Number.isInteger(parsedValue) && parsedValue > 0 ? parsedValue : fallback;
+}
 
 export const router = createRouter({
   history: createWebHistory(),

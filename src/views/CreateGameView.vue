@@ -1,9 +1,21 @@
 <template>
   <main class="create-game-page container-fluid min-vh-100 px-3 py-4 py-md-5">
     <header class="create-game-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4 mb-lg-5">
-      <div>
-        <p class="create-eyebrow text-uppercase fw-semibold mb-2">RollPlay · Terningespil</p>
-        <h1 class="h2 fw-bold mb-0">Nyt spil</h1>
+      <div class="d-flex align-items-center gap-3">
+        <span class="create-mark d-inline-flex align-items-center justify-content-center rounded-4" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <rect x="3.8" y="3.8" width="16.4" height="16.4" rx="1.4" fill="currentColor"/>
+            <circle cx="8" cy="8" r="1.25" fill="#285b3e"/>
+            <circle cx="16" cy="8" r="1.25" fill="#285b3e"/>
+            <circle cx="12" cy="12" r="1.25" fill="#285b3e"/>
+            <circle cx="8" cy="16" r="1.25" fill="#285b3e"/>
+            <circle cx="16" cy="16" r="1.25" fill="#285b3e"/>
+          </svg>
+        </span>
+        <div>
+          <p class="create-eyebrow text-uppercase fw-semibold mb-2">RollPlay · Terningespil</p>
+          <h1 class="h2 fw-bold mb-0">Nyt spil</h1>
+        </div>
       </div>
       <RouterLink class="back-link d-inline-flex align-items-center gap-2" to="/">
         <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -25,12 +37,16 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { createGame } from '../api/diceGames.js';
 import CreateGameForm from '../components/game/CreateGameForm.vue';
+import { prepareWinnerJingle } from '../game/jingle.js';
 
 const router = useRouter();
 const isSubmitting = ref(false);
 const error = ref('');
 
-async function submitGame() {
+async function submitGame({ endCondition, limit }) {
+  prepareWinnerJingle().catch((audioError) => {
+    console.error('Kunne ikke klargøre vinderjingle.', audioError);
+  });
   isSubmitting.value = true;
   error.value = '';
 
@@ -41,7 +57,10 @@ async function submitGame() {
       currentplayerId: 0,
       createdAt: new Date().toISOString(),
     });
-    router.push({ name: 'game-room', params: { gameId: game.id } });
+    const query = endCondition === 'target-score'
+      ? { endCondition, targetScore: String(limit) }
+      : { endCondition, roundLimit: String(limit) };
+    router.push({ name: 'game-room', params: { gameId: game.id }, query });
   } catch (e) {
     error.value = e.message;
   } finally {
@@ -70,6 +89,20 @@ async function submitGame() {
   color: #a8c8ad;
   font-size: 0.72rem;
   letter-spacing: 0.12em;
+}
+
+.create-mark {
+  width: 3.5rem;
+  height: 3.5rem;
+  flex: 0 0 auto;
+  background: linear-gradient(145deg, #4f8d63, #326347);
+  box-shadow: 0 0.65rem 1.3rem rgba(48, 101, 63, 0.28);
+  color: #fff;
+  transform: rotate(-5deg);
+}
+
+.create-mark svg {
+  transform: rotate(5deg);
 }
 
 .back-link {

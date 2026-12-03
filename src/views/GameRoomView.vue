@@ -27,7 +27,7 @@
           </svg>
           <span class="theme-muted fw-normal">Spil:</span> {{ gameName }}
         </span>
-        <span class="meta-badge turn-badge badge rounded-pill px-3 py-2">
+        <span v-if="!gameEnd" class="meta-badge turn-badge badge rounded-pill px-3 py-2">
           <svg class="me-2" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path
               d="M 13.5 5 A 5.5 5.5 0 1 0 13.5 11"
@@ -45,12 +45,18 @@
           </svg>
           <span class="theme-muted fw-normal">Tur:</span> {{ rolls.length + 1 }}
         </span>
+        <RouterLink class="home-link d-inline-flex align-items-center gap-2" to="/">
+          <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M 14 8 H 3 M 7 4 L 3 8 L 7 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Tilbage til forsiden
+        </RouterLink>
       </div>
     </header>
 
     <div class="row g-3 g-lg-4 align-items-stretch">
       <aside class="col-12 col-md-3 col-lg-2">
-        <ScoreBoard :players="playersWithScores" />
+        <ScoreBoard :players="playersWithScores" :title="gameEnd ? 'Slutstilling' : 'Point'" />
       </aside>
 
       <section class="col-12 col-md-6 col-lg-8 game-stage">
@@ -59,7 +65,18 @@
             :player-rolls="latestRollsByPlayer"
             :error="error"
           />
-          <section class="round-winner-panel" role="status" aria-live="polite">
+          <section v-if="gameEnd" class="game-end-panel" role="status" aria-live="polite">
+            <p class="round-result-label text-uppercase fw-semibold mb-2">Spillet er slut</p>
+            <h2 v-if="gameEnd.winnerPlayerNumber !== null" class="game-end-title">
+              {{ playerLabel(gameEnd.winnerPlayerNumber) }} vinder!
+            </h2>
+            <h2 v-else class="game-end-title">Spillet endte uafgjort</h2>
+            <p class="game-end-summary mb-0">
+              Spillet sluttede efter {{ gameEnd.roundsPlayed }}
+              {{ gameEnd.roundsPlayed === 1 ? 'runde' : 'runder' }}.
+            </p>
+          </section>
+          <section v-else class="round-winner-panel" role="status" aria-live="polite">
             <p class="round-result-label text-uppercase fw-semibold mb-2">Seneste runde</p>
             <div
               v-if="latestRound?.winnerPlayerNumber !== null && latestRound"
@@ -81,7 +98,10 @@
               Resultatet vises, når begge spillere har kastet.
             </p>
           </section>
-          <TurnIndicator :player-number="currentPlayerNumber" />
+          <TurnIndicator v-if="!gameEnd" :player-number="currentPlayerNumber" />
+          <RouterLink v-else class="new-game-button btn" to="/games/new">
+            Start nyt spil
+          </RouterLink>
         </div>
       </section>
 
@@ -92,22 +112,26 @@
 
     <footer class="game-details d-flex align-items-center gap-2 mt-4 px-1 theme-muted small">
       <span class="status-dot" aria-hidden="true"></span>
-      Spillet er i gang
+      {{ gameEnd ? 'Spillet er afsluttet' : 'Spillet er i gang' }}
     </footer>
   </main>
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import DiceDisplay from '../components/dice/DiceDisplay.vue';
 import RollHistory from '../components/game/RollHistory.vue';
 import ScoreBoard from '../components/game/ScoreBoard.vue';
 import TurnIndicator from '../components/game/TurnIndicator.vue';
-import { latestRoundResult, playerLabel, scoresFromRolls } from '../game/rolls.js';
+import { gameEndResult, latestRoundResult, playerLabel, scoresFromRolls } from '../game/rolls.js';
+import { playWinnerJingle } from '../game/jingle.js';
 import { useDiceRolls } from '../game/useDiceRolls.js';
 
 const props = defineProps({
   gameId: { type: Number, required: true },
+  endCondition: { type: String, default: 'target-score' },
+  targetScore: { type: Number, default: 50 },
+  roundLimit: { type: Number, default: 10 },
 });
 
 const gameName = 'Standardspil';
@@ -116,12 +140,32 @@ const players = [
   { number: 2, score: 0 },
 ];
 
-const { rolls, currentPlayerNumber, error } = useDiceRolls(
+const { rolls, currentPlayerNumber, error, stopPolling } = useDiceRolls(
   props.gameId,
   players.length,
 );
 const playersWithScores = computed(() => scoresFromRolls(rolls.value, players));
 const latestRound = computed(() => latestRoundResult(rolls.value));
+const gameEnd = computed(() => gameEndResult(rolls.value, players, {
+  endCondition: props.endCondition,
+  limit: props.endCondition === 'round-limit' ? props.roundLimit : props.targetScore,
+}));
+let hasPlayedJingle = false;
+
+watch(gameEnd, (result) => {
+  if (!result) {
+    return;
+  }
+
+  stopPolling();
+  if (!hasPlayedJingle) {
+    hasPlayedJingle = true;
+    playWinnerJingle().catch((audioError) => {
+      console.error('Kunne ikke afspille vinderjingle.', audioError);
+    });
+  }
+});
+
 const latestRollsByPlayer = computed(() => {
   const latestByPlayer = new Map();
 
@@ -226,6 +270,62 @@ const latestRollsByPlayer = computed(() => {
   border-radius: 1rem;
   background: linear-gradient(145deg, rgba(33, 48, 36, 0.96), rgba(25, 37, 28, 0.96));
   box-shadow: 0 0.6rem 1.5rem rgba(0, 0, 0, 0.18);
+}
+
+.game-end-panel {
+  width: min(100%, 30rem);
+  padding: 1.25rem;
+  border: 1px solid rgba(255, 211, 107, 0.45);
+  border-radius: 1rem;
+  background: linear-gradient(145deg, rgba(62, 49, 25, 0.98), rgba(43, 36, 24, 0.98));
+  box-shadow: 0 0.8rem 2rem rgba(0, 0, 0, 0.3);
+  text-align: center;
+}
+
+.game-end-title {
+  margin-bottom: 0.65rem;
+  color: #ffd36b;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.game-end-summary {
+  color: #e4e6d9;
+  font-size: 0.9rem;
+}
+
+.home-link {
+  color: #a8c8ad;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 160ms ease, transform 160ms ease;
+}
+
+.home-link:hover,
+.home-link:focus-visible {
+  color: #dce9de;
+  transform: translateX(-2px);
+}
+
+.new-game-button {
+  padding: 0.75rem 1.25rem;
+  border: 1px solid #6f9c78;
+  border-radius: 0.75rem;
+  background: linear-gradient(110deg, #34734d, #285b3e);
+  box-shadow: 0 0.5rem 1.25rem rgba(38, 91, 56, 0.24);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.new-game-button:hover,
+.new-game-button:focus-visible {
+  border-color: #a8c8ad;
+  background: linear-gradient(110deg, #40845a, #306b47);
+  box-shadow: 0 0.75rem 1.5rem rgba(38, 91, 56, 0.32);
+  color: #fff;
+  transform: translateY(-2px);
 }
 
 .round-result-label {
