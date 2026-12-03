@@ -2,49 +2,28 @@
   <main class="container-fluid game-room px-3 px-lg-4 py-4 py-lg-5">
     <header class="game-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4 mb-lg-5">
       <div class="d-flex align-items-center gap-3">
-        <span class="game-mark d-inline-flex align-items-center justify-content-center rounded-4" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-            <rect x="3.8" y="3.8" width="16.4" height="16.4" rx="1.4" fill="currentColor"/>
-            <circle cx="8" cy="8" r="1.25" fill="#285b3e"/>
-            <circle cx="16" cy="8" r="1.25" fill="#285b3e"/>
-            <circle cx="12" cy="12" r="1.25" fill="#285b3e"/>
-            <circle cx="8" cy="16" r="1.25" fill="#285b3e"/>
-            <circle cx="16" cy="16" r="1.25" fill="#285b3e"/>
-          </svg>
-        </span>
+        <RouterLink
+          class="game-home-link d-inline-flex align-items-center justify-content-center"
+          to="/"
+          aria-label="Til forsiden"
+        >
+          <span class="game-mark d-inline-flex align-items-center justify-content-center rounded-4" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <rect x="3.8" y="3.8" width="16.4" height="16.4" rx="1.4" fill="currentColor"/>
+              <circle cx="8" cy="8" r="1.25" fill="#285b3e"/>
+              <circle cx="16" cy="8" r="1.25" fill="#285b3e"/>
+              <circle cx="12" cy="12" r="1.25" fill="#285b3e"/>
+              <circle cx="8" cy="16" r="1.25" fill="#285b3e"/>
+              <circle cx="16" cy="16" r="1.25" fill="#285b3e"/>
+            </svg>
+          </span>
+        </RouterLink>
         <div>
           <p class="eyebrow text-uppercase fw-semibold mb-2">RollPlay · Terningespil</p>
-          <h1 class="h2 fw-bold mb-0">Spilrum</h1>
+          <h1 class="h2 fw-bold mb-0">Spilrum · {{ gameName }}</h1>
         </div>
       </div>
       <div class="game-meta d-flex flex-wrap gap-2">
-        <span class="meta-badge game-badge badge rounded-pill px-3 py-2">
-          <svg class="me-2" width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <rect x="1.5" y="1.5" width="13" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
-            <circle cx="5" cy="5" r="0.9"/>
-            <circle cx="8" cy="8" r="0.9"/>
-            <circle cx="11" cy="11" r="0.9"/>
-          </svg>
-          <span class="theme-muted fw-normal">Spil:</span> {{ gameName }}
-        </span>
-        <span v-if="!gameEnd" class="meta-badge turn-badge badge rounded-pill px-3 py-2">
-          <svg class="me-2" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path
-              d="M 13.5 5 A 5.5 5.5 0 1 0 13.5 11"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-            />
-            <path
-              d="M 11.5 2.5 L 14 4.5 L 11.5 6.5"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-          <span class="theme-muted fw-normal">Tur:</span> {{ rolls.length + 1 }}
-        </span>
         <RouterLink class="home-link d-inline-flex align-items-center gap-2" to="/">
           <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="M 14 8 H 3 M 7 4 L 3 8 L 7 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -197,6 +176,17 @@ const latestRollsByPlayer = computed(() => {
   margin-left: auto;
 }
 
+.game-home-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.game-home-link:focus-visible {
+  border-radius: 0.75rem;
+  outline: 2px solid #a8c8ad;
+  outline-offset: 0.35rem;
+}
+
 .eyebrow {
   color: #a8c8ad;
   font-size: 0.72rem;
@@ -236,12 +226,6 @@ const latestRollsByPlayer = computed(() => {
   border-color: rgba(116, 165, 124, 0.3);
   background: #1b2a20;
   color: #b6d1bc;
-}
-
-.turn-badge {
-  border-color: rgba(255, 193, 7, 0.28);
-  background: #332919;
-  color: #ffd36b;
 }
 
 .game-stage {
