@@ -50,7 +50,7 @@
 
     <div class="row g-3 g-lg-4 align-items-stretch">
       <aside class="col-12 col-md-3 col-lg-2">
-        <ScoreBoard :players="players" />
+        <ScoreBoard :players="playersWithScores" />
       </aside>
 
       <section class="col-12 col-md-6 col-lg-8 game-stage">
@@ -60,6 +60,28 @@
             :player-number="currentPlayerNumber"
             :error="error"
           />
+          <section class="round-winner-panel" role="status" aria-live="polite">
+            <p class="round-result-label text-uppercase fw-semibold mb-2">Seneste runde</p>
+            <div
+              v-if="latestRound?.winnerPlayerNumber !== null && latestRound"
+              class="winner-announcement d-flex align-items-center gap-3"
+              :class="`winner-player-${latestRound.winnerPlayerNumber}`"
+            >
+              <span class="winner-color-indicator rounded-circle" aria-hidden="true"></span>
+              <div>
+                <p class="winner-name mb-1">
+                  {{ playerLabel(latestRound.winnerPlayerNumber) }} vandt runde {{ latestRound.number }}
+                </p>
+                <p class="winner-points mb-0">{{ latestRound.points }} point tildelt</p>
+              </div>
+            </div>
+            <p v-else-if="latestRound?.isTie" class="round-tie mb-0">
+              Runde {{ latestRound.number }} er uafgjort · Ingen point
+            </p>
+            <p v-else class="round-waiting mb-0">
+              Resultatet vises, når begge spillere har kastet.
+            </p>
+          </section>
           <TurnIndicator :player-number="currentPlayerNumber" />
         </div>
       </section>
@@ -77,10 +99,12 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import DiceDisplay from '../components/dice/DiceDisplay.vue';
 import RollHistory from '../components/game/RollHistory.vue';
 import ScoreBoard from '../components/game/ScoreBoard.vue';
 import TurnIndicator from '../components/game/TurnIndicator.vue';
+import { latestRoundResult, playerLabel, scoresFromRolls } from '../game/rolls.js';
 import { useDiceRolls } from '../game/useDiceRolls.js';
 
 const props = defineProps({
@@ -97,6 +121,8 @@ const { rolls, latestRoll, currentPlayerNumber, error } = useDiceRolls(
   props.gameId,
   players.length,
 );
+const playersWithScores = computed(() => scoresFromRolls(rolls.value, players));
+const latestRound = computed(() => latestRoundResult(rolls.value));
 </script>
 
 <style scoped>
@@ -180,6 +206,57 @@ const { rolls, latestRoll, currentPlayerNumber, error } = useDiceRolls(
   justify-content: center;
   gap: 2rem;
   padding: 2rem 1rem;
+}
+
+.round-winner-panel {
+  width: min(100%, 25rem);
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(132, 174, 139, 0.2);
+  border-radius: 1rem;
+  background: linear-gradient(145deg, rgba(33, 48, 36, 0.96), rgba(25, 37, 28, 0.96));
+  box-shadow: 0 0.6rem 1.5rem rgba(0, 0, 0, 0.18);
+}
+
+.round-result-label {
+  color: #a6b1a7;
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+}
+
+.winner-color-indicator {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex: 0 0 auto;
+}
+
+.winner-player-1 .winner-color-indicator {
+  background: #ff9caf;
+  box-shadow: 0 0 0 0.25rem rgba(255, 156, 175, 0.14);
+}
+
+.winner-player-2 .winner-color-indicator {
+  background: #a9c7ff;
+  box-shadow: 0 0 0 0.25rem rgba(169, 199, 255, 0.14);
+}
+
+.winner-name {
+  color: #f0f4ef;
+  font-weight: 700;
+}
+
+.winner-points {
+  color: #a8c8ad;
+  font-size: 0.82rem;
+}
+
+.round-tie {
+  color: #ffd36b;
+  font-weight: 600;
+}
+
+.round-waiting {
+  color: #a6b1a7;
+  font-size: 0.85rem;
 }
 
 .game-details {

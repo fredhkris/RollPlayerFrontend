@@ -18,6 +18,65 @@ export function numberThrowsPerPlayer(rolls) {
   });
 }
 
+function getRoundResult(firstRoll, secondRoll, number) {
+  const isTie = firstRoll.value === secondRoll.value;
+  const hasDifferentPlayers = firstRoll.playerNumber !== secondRoll.playerNumber;
+  const winnerPlayerNumber =
+    isTie || !hasDifferentPlayers
+      ? null
+      : firstRoll.value > secondRoll.value
+        ? firstRoll.playerNumber
+        : secondRoll.playerNumber;
+
+  return {
+    number,
+    isTie,
+    winnerPlayerNumber,
+    points: winnerPlayerNumber === null ? 0 : firstRoll.value + secondRoll.value,
+  };
+}
+
+export function latestRoundResult(rolls) {
+  const completedRoundCount = Math.floor(rolls.length / 2);
+
+  if (completedRoundCount === 0) {
+    return null;
+  }
+
+  const firstRollIndex = (completedRoundCount - 1) * 2;
+  return getRoundResult(
+    rolls[firstRollIndex],
+    rolls[firstRollIndex + 1],
+    completedRoundCount,
+  );
+}
+
+export function scoresFromRolls(rolls, players) {
+  const scoreByPlayer = new Map(players.map((player) => [player.number, 0]));
+
+  for (let index = 0; index + 1 < rolls.length; index += 2) {
+    const round = getRoundResult(rolls[index], rolls[index + 1], index / 2 + 1);
+
+    if (round.winnerPlayerNumber === null) {
+      continue;
+    }
+
+    const currentScore = scoreByPlayer.get(round.winnerPlayerNumber);
+
+    if (currentScore !== undefined) {
+      scoreByPlayer.set(
+        round.winnerPlayerNumber,
+        currentScore + round.points,
+      );
+    }
+  }
+
+  return players.map((player) => ({
+    ...player,
+    score: scoreByPlayer.get(player.number),
+  }));
+}
+
 export function nextPlayerNumber(lastRoll, playerCount) {
   if (!lastRoll) {
     return 1;
