@@ -56,8 +56,7 @@
       <section class="col-12 col-md-6 col-lg-8 game-stage">
         <div class="roll-area">
           <DiceDisplay
-            :value="latestRoll?.value ?? null"
-            :player-number="currentPlayerNumber"
+            :player-rolls="latestRollsByPlayer"
             :error="error"
           />
           <section class="round-winner-panel" role="status" aria-live="polite">
@@ -117,12 +116,24 @@ const players = [
   { number: 2, score: 0 },
 ];
 
-const { rolls, latestRoll, currentPlayerNumber, error } = useDiceRolls(
+const { rolls, currentPlayerNumber, error } = useDiceRolls(
   props.gameId,
   players.length,
 );
 const playersWithScores = computed(() => scoresFromRolls(rolls.value, players));
 const latestRound = computed(() => latestRoundResult(rolls.value));
+const latestRollsByPlayer = computed(() => {
+  const latestByPlayer = new Map();
+
+  for (const roll of rolls.value) {
+    latestByPlayer.set(roll.playerNumber, roll);
+  }
+
+  return players.map((player) => ({
+    playerNumber: player.number,
+    roll: latestByPlayer.get(player.number) ?? null,
+  }));
+});
 </script>
 
 <style scoped>
