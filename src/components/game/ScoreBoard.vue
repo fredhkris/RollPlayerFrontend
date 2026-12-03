@@ -1,5 +1,5 @@
 <template>
-  <GamePanel title="Point">
+  <GamePanel :title="title">
     <TransitionGroup name="leaderboard" tag="ul" class="list-unstyled mb-0">
       <li
         v-for="player in sortedPlayers"
@@ -29,6 +29,7 @@ import GamePanel from './GamePanel.vue';
 
 const props = defineProps({
   players: { type: Array, required: true },
+  title: { type: String, default: 'Point' },
 });
 
 const sortedPlayers = computed(() =>

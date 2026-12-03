@@ -2,16 +2,19 @@
   <GamePanel title="Spillog">
     <ol class="roll-list list-unstyled mb-0">
       <li v-for="roll in newestFirst" :key="roll.id" class="roll-entry d-flex align-items-center gap-2 mb-2">
-        <span class="roll-icon d-inline-flex align-items-center justify-content-center rounded-3" aria-hidden="true">
-          <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor">
-            <path d="M3 1.5A1.5 1.5 0 0 0 1.5 3v10A1.5 1.5 0 0 0 3 14.5h10a1.5 1.5 0 0 0 1.5-1.5V3A1.5 1.5 0 0 0 13 1.5H3Zm1.5 3A1.5 1.5 0 1 1 7.5 4.5a1.5 1.5 0 0 1-3 0Zm7 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3ZM8 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/>
-          </svg>
+        <span
+          class="roll-icon d-inline-grid align-items-center justify-content-center rounded-3"
+          role="img"
+          :aria-label="`Terningen viste ${roll.value}`"
+        >
+          <span v-for="position in 9" :key="position" class="roll-die-cell">
+            <span v-if="pipPositions(roll.value).includes(position)" class="roll-die-pip"></span>
+          </span>
         </span>
         <div class="min-w-0 flex-grow-1">
           <div class="roll-player text-truncate">{{ playerLabel(roll.playerNumber) }}</div>
           <div class="roll-number">Kast nr. {{ roll.throwNumber }}</div>
         </div>
-        <span class="roll-value badge rounded-circle">{{ roll.value }}</span>
       </li>
     </ol>
     <p v-if="newestFirst.length === 0" class="empty-history mb-0">Dine kast vises her.</p>
@@ -20,7 +23,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { playerLabel } from '../../game/rolls.js';
+import { pipPositions, playerLabel } from '../../game/rolls.js';
 import GamePanel from './GamePanel.vue';
 
 const props = defineProps({
@@ -35,6 +38,27 @@ const newestFirst = computed(() => [...props.rolls].reverse());
   max-height: 18rem;
   overflow-y: auto;
   padding-right: 0.25rem;
+  scrollbar-color: #3a4b3e #171f19;
+  scrollbar-width: thin;
+}
+
+.roll-list::-webkit-scrollbar {
+  width: 0.55rem;
+}
+
+.roll-list::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: #171f19;
+}
+
+.roll-list::-webkit-scrollbar-thumb {
+  border: 1px solid #171f19;
+  border-radius: 999px;
+  background: #3a4b3e;
+}
+
+.roll-list::-webkit-scrollbar-thumb:hover {
+  background: #4f6855;
 }
 
 .roll-entry {
@@ -48,8 +72,23 @@ const newestFirst = computed(() => [...props.rolls].reverse());
   width: 2rem;
   height: 2rem;
   flex: 0 0 auto;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
   background: #2b3d30;
   color: #b6d1bc;
+}
+
+.roll-die-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.roll-die-pip {
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .roll-player {
@@ -61,18 +100,6 @@ const newestFirst = computed(() => [...props.rolls].reverse());
 .roll-number {
   color: #a7a5b6;
   font-size: 0.68rem;
-}
-
-.roll-value {
-  display: inline-flex;
-  width: 1.75rem;
-  height: 1.75rem;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  background: #39744f;
-  color: #fff;
-  font-size: 0.85rem;
 }
 
 .empty-history {

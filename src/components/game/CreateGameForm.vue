@@ -1,22 +1,33 @@
 <template>
   <section class="create-game-card card">
     <div class="card-body p-4 p-md-5">
-      <span class="form-mark d-inline-flex align-items-center justify-content-center rounded-3 mb-3" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-          <rect x="3.8" y="3.8" width="16.4" height="16.4" rx="1.4" fill="currentColor"/>
-          <circle cx="8" cy="8" r="1.25" fill="#285b3e"/>
-          <circle cx="16" cy="8" r="1.25" fill="#285b3e"/>
-          <circle cx="12" cy="12" r="1.25" fill="#285b3e"/>
-          <circle cx="8" cy="16" r="1.25" fill="#285b3e"/>
-          <circle cx="16" cy="16" r="1.25" fill="#285b3e"/>
-        </svg>
-      </span>
       <p class="form-eyebrow text-uppercase small fw-semibold mb-2">Terningespil</p>
       <h2 class="h3 mb-2">Opret nyt spil</h2>
-      <p class="form-description mb-4">Start et spil med standardindstillingerne.</p>
+      <p class="form-description mb-4">Vælg, hvornår spillet skal afsluttes.</p>
 
-      <form @submit.prevent="$emit('submit')">
+      <form @submit.prevent="submit">
         <p v-if="error" class="form-error mb-3" role="alert">{{ error }}</p>
+        <div class="mb-3">
+          <label class="form-label" for="end-condition">Spillet slutter efter</label>
+          <select id="end-condition" v-model="endCondition" class="form-select">
+            <option value="target-score">En spiller når en målscore</option>
+            <option value="round-limit">Et antal runder</option>
+          </select>
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="end-condition-value">
+            {{ endCondition === 'target-score' ? 'Målscore' : 'Antal runder' }}
+          </label>
+          <input
+            id="end-condition-value"
+            v-model.number="limit"
+            class="form-control"
+            type="number"
+            min="1"
+            step="1"
+            required
+          >
+        </div>
         <div class="d-grid">
           <button class="btn create-submit" type="submit" :disabled="isSubmitting">
             {{ isSubmitting ? 'Opretter spil...' : 'Opret spil' }}
@@ -28,12 +39,34 @@
 </template>
 
 <script setup>
+import { computed, ref } from 'vue';
+
 defineProps({
   isSubmitting: { type: Boolean, default: false },
   error: { type: String, default: '' },
 });
 
-defineEmits(['submit']);
+const emit = defineEmits(['submit']);
+const endCondition = ref('target-score');
+const targetScore = ref(50);
+const roundLimit = ref(10);
+const limit = computed({
+  get: () => endCondition.value === 'target-score' ? targetScore.value : roundLimit.value,
+  set: (value) => {
+    if (endCondition.value === 'target-score') {
+      targetScore.value = value;
+    } else {
+      roundLimit.value = value;
+    }
+  },
+});
+
+function submit() {
+  emit('submit', {
+    endCondition: endCondition.value,
+    limit: limit.value,
+  });
+}
 </script>
 
 <style scoped>
@@ -46,14 +79,6 @@ defineEmits(['submit']);
   color: #f4f2fb;
 }
 
-.form-mark {
-  width: 2.75rem;
-  height: 2.75rem;
-  background: linear-gradient(145deg, #4f8d63, #326347);
-  box-shadow: 0 0.5rem 1.2rem rgba(48, 101, 63, 0.28);
-  color: #fff;
-}
-
 .form-eyebrow {
   color: #a8c8ad;
   letter-spacing: 0.12em;
@@ -61,6 +86,23 @@ defineEmits(['submit']);
 
 .form-description {
   color: #aaa7bb;
+}
+
+.form-label {
+  color: #dce9de;
+}
+
+.form-select,
+.form-control {
+  border-color: rgba(132, 174, 139, 0.3);
+  background-color: #202b23;
+  color: #f0f4ef;
+}
+
+.form-select:focus,
+.form-control:focus {
+  border-color: #a8c8ad;
+  box-shadow: 0 0 0 0.2rem rgba(132, 174, 139, 0.18);
 }
 
 .form-error {

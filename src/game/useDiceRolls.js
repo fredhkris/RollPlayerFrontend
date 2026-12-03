@@ -31,10 +31,16 @@ export function useDiceRolls(gameId, playerCount) {
     loadRolls();
     timer = setInterval(loadRolls, POLL_INTERVAL_MS);
   });
-  onUnmounted(() => clearInterval(timer));
+  function stopPolling() {
+    if (timer !== undefined) {
+      clearInterval(timer);
+      timer = undefined;
+    }
+  }
+  onUnmounted(stopPolling);
 
   const latestRoll = computed(() => rolls.value.at(-1) ?? null);
   const currentPlayerNumber = computed(() => nextPlayerNumber(latestRoll.value, playerCount));
 
-  return { rolls, latestRoll, currentPlayerNumber, error };
+  return { rolls, latestRoll, currentPlayerNumber, error, stopPolling };
 }

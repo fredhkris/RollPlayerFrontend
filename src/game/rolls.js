@@ -36,6 +36,19 @@ function getRoundResult(firstRoll, secondRoll, number) {
   };
 }
 
+const pipLayouts = {
+  1: [5],
+  2: [3, 7],
+  3: [3, 5, 7],
+  4: [1, 3, 7, 9],
+  5: [1, 3, 5, 7, 9],
+  6: [1, 3, 4, 6, 7, 9],
+};
+
+export function pipPositions(value) {
+  return pipLayouts[value] ?? [];
+}
+
 export function latestRoundResult(rolls) {
   const completedRoundCount = Math.floor(rolls.length / 2);
 
@@ -75,6 +88,36 @@ export function scoresFromRolls(rolls, players) {
     ...player,
     score: scoreByPlayer.get(player.number),
   }));
+}
+
+export function gameEndResult(rolls, players, { endCondition, limit }) {
+  const roundsPlayed = Math.floor(rolls.length / 2);
+
+  if (roundsPlayed === 0) {
+    return null;
+  }
+
+  const scores = scoresFromRolls(rolls, players);
+  const hasReachedTarget =
+    endCondition === 'target-score' &&
+    scores.some((player) => player.score >= limit);
+  const hasReachedRoundLimit =
+    endCondition === 'round-limit' &&
+    roundsPlayed >= limit;
+
+  if (!hasReachedTarget && !hasReachedRoundLimit) {
+    return null;
+  }
+
+  const highestScore = Math.max(...scores.map((player) => player.score));
+  const winners = scores.filter((player) => player.score === highestScore);
+
+  return {
+    reason: hasReachedTarget ? 'target-score' : 'round-limit',
+    roundsPlayed,
+    scores,
+    winnerPlayerNumber: winners.length === 1 ? winners[0].number : null,
+  };
 }
 
 export function nextPlayerNumber(lastRoll, playerCount) {
