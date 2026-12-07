@@ -6,35 +6,42 @@
       </svg>
       Seneste kast
     </p>
-    <div class="player-dice-row d-flex flex-wrap justify-content-center gap-3">
+    <div class="player-dice-row">
       <article
         v-for="playerRoll in playerRolls"
         :key="playerRoll.playerNumber"
-        class="player-die d-flex flex-column align-items-center"
+        class="player-die"
         :class="`player-die-${playerRoll.playerNumber}`"
       >
         <p class="player-die-name mb-2">{{ playerLabel(playerRoll.playerNumber) }}</p>
-        <Transition name="dice-shake" mode="out-in">
-          <div
-            :key="playerRoll.roll?.id ?? `player-${playerRoll.playerNumber}-empty`"
-            class="dice-result"
-            role="img"
-            :aria-label="
-              playerRoll.roll
-                ? `${playerLabel(playerRoll.playerNumber)} slog ${playerRoll.roll.value}`
-                : `Intet kast endnu for ${playerLabel(playerRoll.playerNumber)}`
-            "
+        <div class="dice-set">
+          <Transition
+            v-for="(roll, index) in diceForPlayer(playerRoll)"
+            :key="roll?.id ?? `player-${playerRoll.playerNumber}-die-${index}`"
+            name="dice-shake"
+            mode="out-in"
           >
-            <span v-for="position in 9" :key="position" class="dice-cell">
-              <span
-                v-if="pipPositions(playerRoll.roll?.value).includes(position)"
-                class="die-pip"
-              ></span>
-            </span>
-          </div>
-        </Transition>
+            <div
+              :key="roll?.id ?? `player-${playerRoll.playerNumber}-die-${index}-empty`"
+              class="dice-result"
+              role="img"
+              :aria-label="
+                roll
+                  ? `${playerLabel(playerRoll.playerNumber)}, terning ${index + 1}: ${roll.value}`
+                  : `Intet kast endnu for ${playerLabel(playerRoll.playerNumber)}, terning ${index + 1}`
+              "
+            >
+              <span v-for="position in 9" :key="position" class="dice-cell">
+                <span
+                  v-if="pipPositions(roll?.value).includes(position)"
+                  class="die-pip"
+                ></span>
+              </span>
+            </div>
+          </Transition>
+        </div>
         <p class="dice-subtitle mt-2 mb-0">
-          {{ playerRoll.roll ? `Kast nr. ${playerRoll.roll.throwNumber}` : 'Intet kast endnu' }}
+          {{ playerRoll.dice.length ? 'Seneste kast' : 'Intet kast endnu' }}
         </p>
       </article>
     </div>
@@ -45,10 +52,15 @@
 <script setup>
 import { pipPositions, playerLabel } from '../../game/rolls.js';
 
-defineProps({
+const props = defineProps({
   playerRolls: { type: Array, required: true },
+  diceCount: { type: Number, default: 1 },
   error: { type: String, default: '' },
 });
+
+function diceForPlayer(playerRoll) {
+  return Array.from({ length: props.diceCount }, (_, index) => playerRoll.dice[index] ?? null);
+}
 
 </script>
 
@@ -64,10 +76,13 @@ defineProps({
 
 .player-dice-row {
   width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
 }
 
 .player-die {
-  min-width: 8rem;
+  min-width: 0;
   padding: 0.65rem 0.85rem;
   border: 1px solid rgba(132, 174, 139, 0.14);
   border-radius: 1rem;
@@ -75,6 +90,7 @@ defineProps({
 }
 
 .player-die-name {
+  text-align: center;
   font-size: 0.9rem;
   font-weight: 700;
 }
@@ -87,10 +103,18 @@ defineProps({
   color: #a9c7ff;
 }
 
+.dice-set {
+  display: grid;
+  width: min(100%, 32rem);
+  margin: 0 auto;
+  grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr));
+  gap: 0.75rem;
+}
+
 .dice-result {
   display: grid;
-  width: 5.25rem;
-  height: 5.25rem;
+  width: 100%;
+  aspect-ratio: 1;
   padding: 0.65rem;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);

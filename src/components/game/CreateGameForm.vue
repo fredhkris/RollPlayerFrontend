@@ -14,6 +14,12 @@
             <option value="round-limit">Et antal runder</option>
           </select>
         </div>
+        <div class="mb-3">
+          <label class="form-label" for="dice-count">Antal terninger</label>
+          <select id="dice-count" v-model.number="diceCount" class="form-select">
+            <option v-for="count in 6" :key="count" :value="count">{{ count }}</option>
+          </select>
+        </div>
         <div class="mb-4">
           <label class="form-label" for="end-condition-value">
             {{ endCondition === 'target-score' ? 'Målscore' : 'Antal runder' }}
@@ -48,6 +54,7 @@ defineProps({
 
 const emit = defineEmits(['submit']);
 const endCondition = ref('target-score');
+const diceCount = ref(1);
 const targetScore = ref(50);
 const roundLimit = ref(10);
 const limit = computed({
@@ -65,6 +72,7 @@ function submit() {
   emit('submit', {
     endCondition: endCondition.value,
     limit: limit.value,
+    diceCount: diceCount.value,
   });
 }
 </script>
