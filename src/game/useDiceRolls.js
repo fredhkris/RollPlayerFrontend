@@ -4,7 +4,7 @@ import { nextPlayerNumber, numberThrowsPerPlayer, rollsForGame } from './rolls.j
 
 const POLL_INTERVAL_MS = 1000;
 
-export function useDiceRolls(gameId, playerCount) {
+export function useDiceRolls(gameId, playerCount, diceCount = 1) {
   const rolls = ref([]);
   const error = ref('');
   let isLoading = false;
@@ -40,7 +40,9 @@ export function useDiceRolls(gameId, playerCount) {
   onUnmounted(stopPolling);
 
   const latestRoll = computed(() => rolls.value.at(-1) ?? null);
-  const currentPlayerNumber = computed(() => nextPlayerNumber(latestRoll.value, playerCount));
+  const currentPlayerNumber = computed(() =>
+    nextPlayerNumber(latestRoll.value, playerCount, diceCount),
+  );
 
   return { rolls, latestRoll, currentPlayerNumber, error, stopPolling };
 }

@@ -15,6 +15,7 @@ const routes = [
       endCondition: route.query.endCondition === 'round-limit' ? 'round-limit' : 'target-score',
       targetScore: positiveInteger(route.query.targetScore, 50),
       roundLimit: positiveInteger(route.query.roundLimit, 10),
+      diceCount: boundedInteger(route.query.diceCount, 1, 6, 1),
     }),
   },
 ];
@@ -22,6 +23,13 @@ const routes = [
 function positiveInteger(value, fallback) {
   const parsedValue = Number(value);
   return Number.isInteger(parsedValue) && parsedValue > 0 ? parsedValue : fallback;
+}
+
+function boundedInteger(value, minimum, maximum, fallback) {
+  const parsedValue = Number(value);
+  return Number.isInteger(parsedValue) && parsedValue >= minimum && parsedValue <= maximum
+    ? parsedValue
+    : fallback;
 }
 
 export const router = createRouter({

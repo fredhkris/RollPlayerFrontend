@@ -42,6 +42,7 @@
         <div class="roll-area">
           <DiceDisplay
             :player-rolls="latestRollsByPlayer"
+            :dice-count="diceCount"
             :error="error"
           />
           <section v-if="gameEnd" class="game-end-panel" role="status" aria-live="polite">
@@ -74,7 +75,7 @@
               Runde {{ latestRound.number }} er uafgjort · Ingen point
             </p>
             <p v-else class="round-waiting mb-0">
-              Resultatet vises, når begge spillere har kastet.
+              Resultatet vises, når alle terninger i runden er kastet.
             </p>
           </section>
           <TurnIndicator v-if="!gameEnd" :player-number="currentPlayerNumber" />
@@ -111,6 +112,7 @@ const props = defineProps({
   endCondition: { type: String, default: 'target-score' },
   targetScore: { type: Number, default: 50 },
   roundLimit: { type: Number, default: 10 },
+  diceCount: { type: Number, default: 1 },
 });
 
 const gameName = 'Standardspil';
@@ -122,12 +124,16 @@ const players = [
 const { rolls, currentPlayerNumber, error, stopPolling } = useDiceRolls(
   props.gameId,
   players.length,
+  props.diceCount,
 );
-const playersWithScores = computed(() => scoresFromRolls(rolls.value, players));
-const latestRound = computed(() => latestRoundResult(rolls.value));
+const playersWithScores = computed(() => scoresFromRolls(rolls.value, players, props.diceCount));
+const latestRound = computed(() =>
+  latestRoundResult(rolls.value, props.diceCount, players),
+);
 const gameEnd = computed(() => gameEndResult(rolls.value, players, {
   endCondition: props.endCondition,
   limit: props.endCondition === 'round-limit' ? props.roundLimit : props.targetScore,
+  diceCount: props.diceCount,
 }));
 let hasPlayedJingle = false;
 
@@ -146,15 +152,22 @@ watch(gameEnd, (result) => {
 });
 
 const latestRollsByPlayer = computed(() => {
+  const rollsPerRound = props.diceCount * players.length;
+  const currentRoundStart = Math.floor(
+    Math.max(rolls.value.length - 1, 0) / rollsPerRound,
+  ) * rollsPerRound;
+  const currentRoundRolls = rolls.value.slice(currentRoundStart);
   const latestByPlayer = new Map();
 
-  for (const roll of rolls.value) {
-    latestByPlayer.set(roll.playerNumber, roll);
+  for (const roll of currentRoundRolls) {
+    const playerRolls = latestByPlayer.get(roll.playerNumber) ?? [];
+    playerRolls.push(roll);
+    latestByPlayer.set(roll.playerNumber, playerRolls);
   }
 
   return players.map((player) => ({
     playerNumber: player.number,
-    roll: latestByPlayer.get(player.number) ?? null,
+    dice: (latestByPlayer.get(player.number) ?? []).slice(-props.diceCount),
   }));
 });
 </script>

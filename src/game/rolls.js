@@ -36,6 +36,54 @@ function getRoundResult(firstRoll, secondRoll, number) {
   };
 }
 
+function completedRoundResults(rolls, players, diceCount) {
+  const rollsPerRound = players.length * diceCount;
+  const roundCount = Math.floor(rolls.length / rollsPerRound);
+  const roundResults = [];
+
+  for (let index = 0; index < roundCount; index += 1) {
+    const roundRolls = rolls.slice(index * rollsPerRound, (index + 1) * rollsPerRound);
+    const diceByPlayer = new Map(players.map((player) => [player.number, []]));
+
+    for (const roll of roundRolls) {
+      diceByPlayer.get(roll.playerNumber)?.push(roll.value);
+    }
+
+    if (players.some((player) => diceByPlayer.get(player.number).length !== diceCount)) {
+      break;
+    }
+
+    const totals = players.map((player) => ({
+      playerNumber: player.number,
+      value: diceByPlayer.get(player.number).reduce((sum, value) => sum + value, 0),
+    }));
+
+    roundResults.push(getRoundResult(totals[0], totals[1], index + 1));
+  }
+
+  return roundResults;
+}
+
+function scoresFromRoundResults(roundResults, players) {
+  const scoreByPlayer = new Map(players.map((player) => [player.number, 0]));
+
+  for (const round of roundResults) {
+    if (round.winnerPlayerNumber === null) {
+      continue;
+    }
+
+    scoreByPlayer.set(
+      round.winnerPlayerNumber,
+      scoreByPlayer.get(round.winnerPlayerNumber) + round.points,
+    );
+  }
+
+  return players.map((player) => ({
+    ...player,
+    score: scoreByPlayer.get(player.number),
+  }));
+}
+
 const pipLayouts = {
   1: [5],
   2: [3, 7],
@@ -49,55 +97,33 @@ export function pipPositions(value) {
   return pipLayouts[value] ?? [];
 }
 
-export function latestRoundResult(rolls) {
-  const completedRoundCount = Math.floor(rolls.length / 2);
-
-  if (completedRoundCount === 0) {
+export function latestRoundResult(rolls, diceCount = 1, players = [
+  { number: 1 },
+  { number: 2 },
+]) {
+  const rollsPerRound = players.length * diceCount;
+  if (rolls.length === 0 || rolls.length % rollsPerRound !== 0) {
     return null;
   }
 
-  const firstRollIndex = (completedRoundCount - 1) * 2;
-  return getRoundResult(
-    rolls[firstRollIndex],
-    rolls[firstRollIndex + 1],
-    completedRoundCount,
-  );
+  const roundResults = completedRoundResults(rolls, players, diceCount);
+  return roundResults.at(-1) ?? null;
 }
 
-export function scoresFromRolls(rolls, players) {
-  const scoreByPlayer = new Map(players.map((player) => [player.number, 0]));
-
-  for (let index = 0; index + 1 < rolls.length; index += 2) {
-    const round = getRoundResult(rolls[index], rolls[index + 1], index / 2 + 1);
-
-    if (round.winnerPlayerNumber === null) {
-      continue;
-    }
-
-    const currentScore = scoreByPlayer.get(round.winnerPlayerNumber);
-
-    if (currentScore !== undefined) {
-      scoreByPlayer.set(
-        round.winnerPlayerNumber,
-        currentScore + round.points,
-      );
-    }
-  }
-
-  return players.map((player) => ({
-    ...player,
-    score: scoreByPlayer.get(player.number),
-  }));
+export function scoresFromRolls(rolls, players, diceCount = 1) {
+  const roundResults = completedRoundResults(rolls, players, diceCount);
+  return scoresFromRoundResults(roundResults, players);
 }
 
-export function gameEndResult(rolls, players, { endCondition, limit }) {
-  const roundsPlayed = Math.floor(rolls.length / 2);
+export function gameEndResult(rolls, players, { endCondition, limit, diceCount = 1 }) {
+  const roundResults = completedRoundResults(rolls, players, diceCount);
+  const roundsPlayed = roundResults.length;
 
   if (roundsPlayed === 0) {
     return null;
   }
 
-  const scores = scoresFromRolls(rolls, players);
+  const scores = scoresFromRoundResults(roundResults, players);
   const hasReachedTarget =
     endCondition === 'target-score' &&
     scores.some((player) => player.score >= limit);
@@ -120,10 +146,15 @@ export function gameEndResult(rolls, players, { endCondition, limit }) {
   };
 }
 
-export function nextPlayerNumber(lastRoll, playerCount) {
+export function nextPlayerNumber(lastRoll, playerCount, diceCount = 1) {
   if (!lastRoll) {
     return 1;
   }
+
+  if (lastRoll.throwNumber % diceCount !== 0) {
+    return lastRoll.playerNumber;
+  }
+
   return (lastRoll.playerNumber % playerCount) + 1;
 }
 
