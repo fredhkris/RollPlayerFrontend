@@ -45,7 +45,7 @@ const router = useRouter();
 const isSubmitting = ref(false);
 const error = ref('');
 
-async function submitGame({ endCondition, limit }) {
+async function submitGame({ endCondition, limit, diceCount }) {
   prepareWinnerJingle().catch((audioError) => {
     console.error('Kunne ikke klargøre vinderjingle.', audioError);
   });
@@ -55,7 +55,7 @@ async function submitGame({ endCondition, limit }) {
   try {
     const game = await createGame({
       players: [],
-      numberOfDice: [{ sides: 6 }],
+      numberOfDice: Array.from({ length: diceCount }, () => ({ sides: 6 })),
       currentplayerId: 0,
       createdAt: new Date().toISOString(),
     });
