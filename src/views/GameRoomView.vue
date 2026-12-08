@@ -23,7 +23,11 @@
           <h1 class="h2 fw-bold mb-0">Spilrum · {{ gameName }}</h1>
         </div>
       </div>
-      <div class="game-meta d-flex flex-wrap gap-2">
+      <div class="game-meta d-flex flex-wrap align-items-center gap-3">
+        <span id="dice-type" class="meta-badge game-badge rounded-pill px-3 py-1 gap-1">
+          <span class="theme-muted">Terningtype</span>
+          <strong>{{ diceTypeLabel(sides) }}</strong>
+        </span>
         <RouterLink class="home-link d-inline-flex align-items-center gap-2" to="/">
           <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="M 14 8 H 3 M 7 4 L 3 8 L 7 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -43,6 +47,7 @@
           <DiceDisplay
             :player-rolls="latestRollsByPlayer"
             :dice-count="diceCount"
+            :sides="sides"
             :error="error"
           />
           <section v-if="gameEnd" class="game-end-panel" role="status" aria-live="polite">
@@ -96,7 +101,7 @@
       </section>
 
       <aside class="col-12 col-md-3 col-lg-2">
-        <RollHistory :rolls="rolls" />
+        <RollHistory :rolls="rolls" :sides="sides" />
       </aside>
     </div>
 
@@ -115,8 +120,14 @@ import DiceDisplay from '../components/dice/DiceDisplay.vue';
 import RollHistory from '../components/game/RollHistory.vue';
 import ScoreBoard from '../components/game/ScoreBoard.vue';
 import TurnIndicator from '../components/game/TurnIndicator.vue';
-import { createGame } from '../api/diceGames.js';
-import { gameEndResult, latestRoundResult, playerLabel, scoresFromRolls } from '../game/rolls.js';
+import {
+  DEFAULT_DICE_SIDES,
+  diceTypeLabel,
+  gameEndResult,
+  latestRoundResult,
+  playerLabel,
+  scoresFromRolls,
+} from '../game/rolls.js';
 import { playWinnerJingle } from '../game/jingle.js';
 import { useDiceRolls } from '../game/useDiceRolls.js';
 
@@ -126,6 +137,7 @@ const props = defineProps({
   targetScore: { type: Number, default: 50 },
   roundLimit: { type: Number, default: 10 },
   diceCount: { type: Number, default: 1 },
+  sides: { type: Number, default: DEFAULT_DICE_SIDES },
 });
 
 const router = useRouter();
@@ -141,6 +153,7 @@ const { rolls, currentPlayerNumber, error, stopPolling } = useDiceRolls(
   props.gameId,
   players.length,
   props.diceCount,
+  props.sides,
 );
 const playersWithScores = computed(() => scoresFromRolls(rolls.value, players, props.diceCount));
 const latestRound = computed(() =>

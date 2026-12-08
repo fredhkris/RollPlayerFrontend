@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import CreateGameView from '../views/CreateGameView.vue';
 import GameLobbyView from '../views/GameLobbyView.vue';
 import GameRoomView from '../views/GameRoomView.vue';
+import { DEFAULT_DICE_SIDES, isAllowedDiceSides } from '../game/rolls.js';
 
 const routes = [
   { path: '/', name: 'lobby', component: GameLobbyView },
@@ -16,9 +17,15 @@ const routes = [
       targetScore: positiveInteger(route.query.targetScore, 50),
       roundLimit: positiveInteger(route.query.roundLimit, 10),
       diceCount: boundedInteger(route.query.diceCount, 1, 6, 1),
+      sides: allowedSides(route.query.sides),
     }),
   },
 ];
+
+function allowedSides(value) {
+  const parsedValue = Number(value);
+  return isAllowedDiceSides(parsedValue) ? parsedValue : DEFAULT_DICE_SIDES;
+}
 
 function positiveInteger(value, fallback) {
   const parsedValue = Number(value);

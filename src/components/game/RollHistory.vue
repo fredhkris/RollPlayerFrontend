@@ -4,12 +4,16 @@
       <li v-for="roll in newestFirst" :key="roll.id" class="roll-entry d-flex align-items-center gap-2 mb-2">
         <span
           class="roll-icon d-inline-grid align-items-center justify-content-center rounded-3"
+          :class="{ 'roll-icon-number': !usesPips(sides) }"
           role="img"
           :aria-label="`Terningen viste ${roll.value}`"
         >
-          <span v-for="position in 9" :key="position" class="roll-die-cell">
-            <span v-if="pipPositions(roll.value).includes(position)" class="roll-die-pip"></span>
-          </span>
+          <template v-if="usesPips(sides)">
+            <span v-for="position in 9" :key="position" class="roll-die-cell">
+              <span v-if="pipPositions(roll.value).includes(position)" class="roll-die-pip"></span>
+            </span>
+          </template>
+          <span v-else class="roll-die-number">{{ roll.value }}</span>
         </span>
         <div class="min-w-0 flex-grow-1">
           <div class="roll-player text-truncate">{{ playerLabel(roll.playerNumber) }}</div>
@@ -23,11 +27,12 @@
 
 <script setup>
 import { computed } from 'vue';
-import { pipPositions, playerLabel } from '../../game/rolls.js';
+import { DEFAULT_DICE_SIDES, pipPositions, playerLabel, usesPips } from '../../game/rolls.js';
 import GamePanel from './GamePanel.vue';
 
 const props = defineProps({
   rolls: { type: Array, required: true },
+  sides: { type: Number, default: DEFAULT_DICE_SIDES },
 });
 
 const newestFirst = computed(() => [...props.rolls].reverse());
@@ -76,6 +81,18 @@ const newestFirst = computed(() => [...props.rolls].reverse());
   grid-template-rows: repeat(3, 1fr);
   background: #2b3d30;
   color: #b6d1bc;
+}
+
+.roll-icon-number {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+  place-items: center;
+}
+
+.roll-die-number {
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .roll-die-cell {

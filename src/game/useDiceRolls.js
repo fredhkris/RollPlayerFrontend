@@ -1,10 +1,15 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { getDiceRolls } from '../api/diceGames.js';
-import { nextPlayerNumber, numberThrowsPerPlayer, rollsForGame } from './rolls.js';
+import {
+  DEFAULT_DICE_SIDES,
+  nextPlayerNumber,
+  numberThrowsPerPlayer,
+  rollsForGame,
+} from './rolls.js';
 
 const POLL_INTERVAL_MS = 1000;
 
-export function useDiceRolls(gameId, playerCount, diceCount = 1) {
+export function useDiceRolls(gameId, playerCount, diceCount = 1, sides = DEFAULT_DICE_SIDES) {
   const rolls = ref([]);
   const error = ref('');
   let isLoading = false;
@@ -18,7 +23,7 @@ export function useDiceRolls(gameId, playerCount, diceCount = 1) {
 
     try {
       const allRolls = await getDiceRolls();
-      rolls.value = numberThrowsPerPlayer(rollsForGame(allRolls, gameId));
+      rolls.value = numberThrowsPerPlayer(rollsForGame(allRolls, gameId, sides));
       error.value = '';
     } catch (e) {
       error.value = e.message;

@@ -20,6 +20,14 @@
             <option v-for="count in 6" :key="count" :value="count">{{ count }}</option>
           </select>
         </div>
+        <div class="mb-3">
+          <label class="form-label" for="dice-sides">Terningtype</label>
+          <select id="dice-sides" v-model.number="sides" class="form-select">
+            <option v-for="option in DICE_SIDE_OPTIONS" :key="option" :value="option">
+              {{ diceTypeLabel(option) }} ({{ option }} sider)
+            </option>
+          </select>
+        </div>
         <div class="mb-4">
           <label class="form-label" for="end-condition-value">
             {{ endCondition === 'target-score' ? 'Målscore' : 'Antal runder' }}
@@ -46,6 +54,7 @@
 
 <script setup>
 import { computed, ref } from 'vue';
+import { DEFAULT_DICE_SIDES, DICE_SIDE_OPTIONS, diceTypeLabel } from '../../game/rolls.js';
 
 defineProps({
   isSubmitting: { type: Boolean, default: false },
@@ -55,6 +64,7 @@ defineProps({
 const emit = defineEmits(['submit']);
 const endCondition = ref('target-score');
 const diceCount = ref(1);
+const sides = ref(DEFAULT_DICE_SIDES);
 const targetScore = ref(50);
 const roundLimit = ref(10);
 const limit = computed({
@@ -73,6 +83,7 @@ function submit() {
     endCondition: endCondition.value,
     limit: limit.value,
     diceCount: diceCount.value,
+    sides: sides.value,
   });
 }
 </script>
