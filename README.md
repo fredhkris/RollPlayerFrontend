@@ -27,3 +27,6 @@ When creating a game, choose whether it ends when a player reaches a target
 score (50 by default) or after a round limit (10 by default). A round counts
 once both players have rolled. The game room then shows the final standings,
 announces the highest-scoring player, and plays a short winner jingle.
+After a game ends, **Spil igen** creates a fresh game with the same settings
+and takes the shared game screen directly to the new game. No link needs to be
+copied or shared.

@@ -84,9 +84,19 @@
             </p>
           </section>
           <TurnIndicator v-if="!gameEnd" :player-number="currentPlayerNumber" />
-          <RouterLink v-else class="new-game-button btn" to="/games/new">
-            Start nyt spil
-          </RouterLink>
+          <template v-else>
+            <p v-if="rematchError" class="rematch-error mb-0" role="alert">
+              {{ rematchError }}
+            </p>
+            <button
+              class="new-game-button btn"
+              type="button"
+              :disabled="isCreatingRematch"
+              @click="startRematch"
+            >
+              {{ isCreatingRematch ? 'Opretter revanche...' : 'Spil igen' }}
+            </button>
+          </template>
         </div>
       </section>
 
@@ -98,12 +108,14 @@
     <footer class="game-details d-flex align-items-center gap-2 mt-4 px-1 theme-muted small">
       <span class="status-dot" aria-hidden="true"></span>
       {{ gameEnd ? 'Spillet er afsluttet' : 'Spillet er i gang' }}
+      <span class="ms-auto">Spil-ID: {{ gameId }}</span>
     </footer>
   </main>
 </template>
 
 <script setup>
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import DiceDisplay from '../components/dice/DiceDisplay.vue';
 import RollHistory from '../components/game/RollHistory.vue';
 import ScoreBoard from '../components/game/ScoreBoard.vue';
@@ -128,6 +140,9 @@ const props = defineProps({
   sides: { type: Number, default: DEFAULT_DICE_SIDES },
 });
 
+const router = useRouter();
+const isCreatingRematch = ref(false);
+const rematchError = ref('');
 const gameName = 'Standardspil';
 const players = [
   { number: 1, score: 0 },
@@ -150,6 +165,41 @@ const gameEnd = computed(() => gameEndResult(rolls.value, players, {
   diceCount: props.diceCount,
 }));
 let hasPlayedJingle = false;
+
+async function startRematch() {
+  if (isCreatingRematch.value) {
+    return;
+  }
+
+  isCreatingRematch.value = true;
+  rematchError.value = '';
+
+  try {
+    const game = await createGame({
+      players: [],
+      numberOfDice: Array.from({ length: props.diceCount }, () => ({ sides: 6 })),
+      currentplayerId: 0,
+      createdAt: new Date().toISOString(),
+    });
+    const query = props.endCondition === 'round-limit'
+      ? {
+          endCondition: props.endCondition,
+          roundLimit: String(props.roundLimit),
+          diceCount: String(props.diceCount),
+        }
+      : {
+          endCondition: props.endCondition,
+          targetScore: String(props.targetScore),
+          diceCount: String(props.diceCount),
+        };
+
+    await router.push({ name: 'game-room', params: { gameId: game.id }, query });
+  } catch (error) {
+    rematchError.value = error.message;
+  } finally {
+    isCreatingRematch.value = false;
+  }
+}
 
 watch(gameEnd, (result) => {
   if (!result) {
@@ -330,13 +380,23 @@ const latestRollsByPlayer = computed(() => {
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
-.new-game-button:hover,
-.new-game-button:focus-visible {
+.new-game-button:hover:not(:disabled),
+.new-game-button:focus-visible:not(:disabled) {
   border-color: #a8c8ad;
   background: linear-gradient(110deg, #40845a, #306b47);
   box-shadow: 0 0.75rem 1.5rem rgba(38, 91, 56, 0.32);
   color: #fff;
   transform: translateY(-2px);
+}
+
+.new-game-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.rematch-error {
+  color: #ff8793;
+  text-align: center;
 }
 
 .round-result-label {
