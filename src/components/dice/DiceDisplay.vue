@@ -24,6 +24,7 @@
             <div
               :key="roll?.id ?? `player-${playerRoll.playerNumber}-die-${index}-empty`"
               class="dice-result"
+              :class="{ 'dice-result-number': !usesPips(sides) }"
               role="img"
               :aria-label="
                 roll
@@ -31,12 +32,15 @@
                   : `Intet kast endnu for ${playerLabel(playerRoll.playerNumber)}, terning ${index + 1}`
               "
             >
-              <span v-for="position in 9" :key="position" class="dice-cell">
-                <span
-                  v-if="pipPositions(roll?.value).includes(position)"
-                  class="die-pip"
-                ></span>
-              </span>
+              <template v-if="usesPips(sides)">
+                <span v-for="position in 9" :key="position" class="dice-cell">
+                  <span
+                    v-if="pipPositions(roll?.value).includes(position)"
+                    class="die-pip"
+                  ></span>
+                </span>
+              </template>
+              <span v-else class="die-number">{{ roll?.value ?? '–' }}</span>
             </div>
           </Transition>
         </div>
@@ -50,11 +54,12 @@
 </template>
 
 <script setup>
-import { pipPositions, playerLabel } from '../../game/rolls.js';
+import { DEFAULT_DICE_SIDES, pipPositions, playerLabel, usesPips } from '../../game/rolls.js';
 
 const props = defineProps({
   playerRolls: { type: Array, required: true },
   diceCount: { type: Number, default: 1 },
+  sides: { type: Number, default: DEFAULT_DICE_SIDES },
   error: { type: String, default: '' },
 });
 
@@ -142,6 +147,19 @@ function diceForPlayer(playerRoll) {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.dice-result-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.die-number {
+  font-size: clamp(1.4rem, 4vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .die-pip {

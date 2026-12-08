@@ -45,7 +45,7 @@ const router = useRouter();
 const isSubmitting = ref(false);
 const error = ref('');
 
-async function submitGame({ endCondition, limit, diceCount }) {
+async function submitGame({ endCondition, limit, diceCount, sides }) {
   prepareWinnerJingle().catch((audioError) => {
     console.error('Kunne ikke klargøre vinderjingle.', audioError);
   });
@@ -55,13 +55,14 @@ async function submitGame({ endCondition, limit, diceCount }) {
   try {
     const game = await createGame({
       players: [],
-      numberOfDice: Array.from({ length: diceCount }, () => ({ sides: 6 })),
+      numberOfDice: Array.from({ length: diceCount }, () => ({ sides })),
       currentplayerId: 0,
       createdAt: new Date().toISOString(),
     });
+    const diceQuery = { diceCount: String(diceCount), sides: String(sides) };
     const query = endCondition === 'target-score'
-      ? { endCondition, targetScore: String(limit), diceCount: String(diceCount) }
-      : { endCondition, roundLimit: String(limit), diceCount: String(diceCount) };
+      ? { endCondition, targetScore: String(limit), ...diceQuery }
+      : { endCondition, roundLimit: String(limit), ...diceQuery };
     router.push({ name: 'game-room', params: { gameId: game.id }, query });
   } catch (e) {
     error.value = e.message;
