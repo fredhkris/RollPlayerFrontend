@@ -130,6 +130,7 @@ import {
 } from '../game/rolls.js';
 import { playWinnerJingle } from '../game/jingle.js';
 import { useDiceRolls } from '../game/useDiceRolls.js';
+import { createGame } from '../api/diceGames.js';
 
 const props = defineProps({
   gameId: { type: Number, required: true },
