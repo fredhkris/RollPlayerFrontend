@@ -14,7 +14,7 @@
         :class="`player-die-${playerRoll.playerNumber}`"
       >
         <p class="player-die-name mb-2">{{ playerLabel(playerRoll.playerNumber) }}</p>
-        <div class="dice-set">
+        <div class="dice-set" :class="{ 'dice-set-four': diceCount === 4 }">
           <Transition
             v-for="(roll, index) in diceForPlayer(playerRoll)"
             :key="roll?.id ?? `player-${playerRoll.playerNumber}-die-${index}`"
@@ -24,7 +24,6 @@
             <div
               :key="roll?.id ?? `player-${playerRoll.playerNumber}-die-${index}-empty`"
               class="dice-result"
-              :class="{ 'dice-result-number': !usesPips(sides) }"
               role="img"
               :aria-label="
                 roll
@@ -32,15 +31,7 @@
                   : `Intet kast endnu for ${playerLabel(playerRoll.playerNumber)}, terning ${index + 1}`
               "
             >
-              <template v-if="usesPips(sides)">
-                <span v-for="position in 9" :key="position" class="dice-cell">
-                  <span
-                    v-if="pipPositions(roll?.value).includes(position)"
-                    class="die-pip"
-                  ></span>
-                </span>
-              </template>
-              <span v-else class="die-number">{{ roll?.value ?? '–' }}</span>
+              <span class="die-number">{{ roll?.value ?? '–' }}</span>
             </div>
           </Transition>
         </div>
@@ -54,12 +45,11 @@
 </template>
 
 <script setup>
-import { DEFAULT_DICE_SIDES, pipPositions, playerLabel, usesPips } from '../../game/rolls.js';
+import { playerLabel } from '../../game/rolls.js';
 
 const props = defineProps({
   playerRolls: { type: Array, required: true },
   diceCount: { type: Number, default: 1 },
-  sides: { type: Number, default: DEFAULT_DICE_SIDES },
   error: { type: String, default: '' },
 });
 
@@ -109,20 +99,27 @@ function diceForPlayer(playerRoll) {
 }
 
 .dice-set {
-  display: grid;
-  width: min(100%, 32rem);
+  display: flex;
+  width: 100%;
+  max-width: 13.5rem;
   margin: 0 auto;
-  grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr));
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 0.75rem;
+}
+
+.dice-set-four {
+  max-width: 8.75rem;
 }
 
 .dice-result {
   display: grid;
-  width: 100%;
+  width: 4rem;
+  height: 4rem;
+  flex: 0 0 4rem;
   aspect-ratio: 1;
   padding: 0.65rem;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
   border: 1px solid rgba(132, 174, 139, 0.3);
   border-radius: 1.2rem;
   background: linear-gradient(145deg, #24352a, #19251d);
@@ -143,30 +140,11 @@ function diceForPlayer(playerRoll) {
   color: #a9c7ff;
 }
 
-.dice-cell {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.dice-result-number {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .die-number {
   font-size: clamp(1.4rem, 4vw, 2.2rem);
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-}
-
-.die-pip {
-  width: 0.62rem;
-  height: 0.62rem;
-  border-radius: 50%;
-  background: currentColor;
 }
 
 .dice-result:hover {
@@ -211,6 +189,12 @@ function diceForPlayer(playerRoll) {
 
 .dice-error {
   color: #ff8793;
+}
+
+@media (max-width: 991.98px) {
+  .player-dice-row {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

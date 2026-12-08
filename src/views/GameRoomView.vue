@@ -47,7 +47,6 @@
           <DiceDisplay
             :player-rolls="latestRollsByPlayer"
             :dice-count="diceCount"
-            :sides="sides"
             :error="error"
           />
           <section v-if="gameEnd" class="game-end-panel" role="status" aria-live="polite">
@@ -101,7 +100,7 @@
       </section>
 
       <aside class="col-12 col-md-3 col-lg-2">
-        <RollHistory :rolls="rolls" :sides="sides" />
+        <RollHistory :rolls="rolls" />
       </aside>
     </div>
 
