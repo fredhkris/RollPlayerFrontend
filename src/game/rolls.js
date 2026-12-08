@@ -1,10 +1,21 @@
-function isValidDieValue(value) {
-  return value >= 1 && value <= 6;
+export const DICE_SIDE_OPTIONS = [4, 6, 8, 10, 12, 20];
+export const DEFAULT_DICE_SIDES = 6;
+
+export function isAllowedDiceSides(sides) {
+  return DICE_SIDE_OPTIONS.includes(sides);
 }
 
-export function rollsForGame(allRolls, gameId) {
+export function diceTypeLabel(sides) {
+  return `D${sides}`;
+}
+
+function isValidDieValue(value, sides) {
+  return Number.isInteger(value) && value >= 1 && value <= sides;
+}
+
+export function rollsForGame(allRolls, gameId, sides = DEFAULT_DICE_SIDES) {
   return allRolls
-    .filter((roll) => roll.diceGameId === gameId && isValidDieValue(roll.value))
+    .filter((roll) => roll.diceGameId === gameId && isValidDieValue(roll.value, sides))
     .sort((a, b) => a.id - b.id);
 }
 
@@ -95,6 +106,10 @@ const pipLayouts = {
 
 export function pipPositions(value) {
   return pipLayouts[value] ?? [];
+}
+
+export function usesPips(sides) {
+  return sides <= 6;
 }
 
 export function latestRoundResult(rolls, diceCount = 1, players = [
