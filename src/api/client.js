@@ -31,6 +31,10 @@ export async function request(path, { method = 'GET', body } = {}) {
     throw new ApiError(response.status, await readErrorDetail(response));
   }
 
+  if (response.status === 204) {
+    return null;
+  }
+
   return response.json();
 }
 

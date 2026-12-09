@@ -11,6 +11,6 @@ export function createGame({ diceCount, sides }) {
   return request('/api/DiceGame', { method: 'POST', body: game });
 }
 
-export function getDiceRolls() {
-  return request('/api/diceroll');
+export async function getDiceRolls() {
+  return (await request('/api/diceroll')) ?? [];
 }
