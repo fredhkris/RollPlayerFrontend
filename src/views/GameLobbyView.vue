@@ -52,7 +52,6 @@
   width: 5rem;
   height: 5rem;
   background: linear-gradient(145deg, #4f8d63, #326347);
-  box-shadow: 0 0.8rem 1.8rem rgba(48, 101, 63, 0.32);
   color: #fff;
   transform: rotate(-5deg);
 }
@@ -74,17 +73,15 @@
   border: 1px solid #6f9c78;
   border-radius: 0.85rem;
   background: linear-gradient(110deg, #34734d, #285b3e);
-  box-shadow: 0 0.65rem 1.5rem rgba(38, 91, 56, 0.28);
   color: #fff;
   font-weight: 600;
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  transition: transform 160ms ease;
 }
 
 .lobby-cta:hover,
 .lobby-cta:focus-visible {
   border-color: #a8c8ad;
   background: linear-gradient(110deg, #40845a, #306b47);
-  box-shadow: 0 0.9rem 1.8rem rgba(38, 91, 56, 0.36);
   color: #fff;
   transform: translateY(-2px);
 }

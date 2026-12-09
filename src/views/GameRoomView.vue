@@ -285,7 +285,6 @@ const latestRollsByPlayer = computed(() => {
   height: 3.5rem;
   flex: 0 0 auto;
   background: linear-gradient(145deg, #4f8d63, #326347);
-  box-shadow: 0 0.65rem 1.3rem rgba(48, 101, 63, 0.28);
   color: #fff;
   transform: rotate(-5deg);
 }
@@ -375,18 +374,16 @@ const latestRollsByPlayer = computed(() => {
   border: 1px solid #6f9c78;
   border-radius: 0.75rem;
   background: linear-gradient(110deg, #34734d, #285b3e);
-  box-shadow: 0 0.5rem 1.25rem rgba(38, 91, 56, 0.24);
   color: #fff;
   font-weight: 600;
   text-decoration: none;
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  transition: transform 160ms ease;
 }
 
 .new-game-button:hover:not(:disabled),
 .new-game-button:focus-visible:not(:disabled) {
   border-color: #a8c8ad;
   background: linear-gradient(110deg, #40845a, #306b47);
-  box-shadow: 0 0.75rem 1.5rem rgba(38, 91, 56, 0.32);
   color: #fff;
   transform: translateY(-2px);
 }
@@ -415,12 +412,10 @@ const latestRollsByPlayer = computed(() => {
 
 .winner-player-1 .winner-color-indicator {
   background: #ff9caf;
-  box-shadow: 0 0 0 0.25rem rgba(255, 156, 175, 0.14);
 }
 
 .winner-player-2 .winner-color-indicator {
   background: #a9c7ff;
-  box-shadow: 0 0 0 0.25rem rgba(169, 199, 255, 0.14);
 }
 
 .winner-name {
@@ -452,7 +447,6 @@ const latestRollsByPlayer = computed(() => {
   height: 0.5rem;
   border-radius: 50%;
   background-color: #17a873;
-  box-shadow: 0 0 0 0.2rem rgba(23, 168, 115, 0.15);
 }
 
 @media (max-width: 767.98px) {

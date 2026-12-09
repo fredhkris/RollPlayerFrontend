@@ -103,7 +103,6 @@ async function submitRegistration({ username, password }) {
   height: 3.5rem;
   flex: 0 0 auto;
   background: linear-gradient(145deg, #4f8d63, #326347);
-  box-shadow: 0 0.65rem 1.3rem rgba(48, 101, 63, 0.28);
   color: #fff;
   transform: rotate(-5deg);
 }

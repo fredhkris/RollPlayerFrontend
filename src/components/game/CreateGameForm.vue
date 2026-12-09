@@ -133,17 +133,15 @@ function submit() {
   border: 1px solid #6f9c78;
   border-radius: 0.75rem;
   background: linear-gradient(110deg, #34734d, #285b3e);
-  box-shadow: 0 0.5rem 1.25rem rgba(38, 91, 56, 0.24);
   color: #fff;
   font-weight: 600;
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  transition: transform 160ms ease;
 }
 
 .create-submit:hover:not(:disabled),
 .create-submit:focus-visible {
   border-color: #a8c8ad;
   background: linear-gradient(110deg, #40845a, #306b47);
-  box-shadow: 0 0.75rem 1.5rem rgba(38, 91, 56, 0.32);
   color: #fff;
   transform: translateY(-2px);
 }
