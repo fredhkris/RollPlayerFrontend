@@ -1,7 +1,6 @@
 <template>
   <section class="dice-display text-center">
     <p class="dice-caption text-uppercase small fw-semibold mb-3">
-      <DiceIcon class="me-2" />
       Seneste kast
     </p>
     <div class="player-dice-row">
@@ -40,7 +39,6 @@
 
 <script setup>
 import { playerLabel } from '../../game/rolls.js';
-import DiceIcon from '../icons/DiceIcon.vue';
 
 const props = defineProps({
   playerRolls: { type: Array, required: true },
