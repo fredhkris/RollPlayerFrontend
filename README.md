@@ -13,6 +13,8 @@ npm install
 npm run dev
 ```
 
+The Vite development server includes the Vue DevTools overlay.
+
 ## Commands
 
 | Command           | What it does                                          |
