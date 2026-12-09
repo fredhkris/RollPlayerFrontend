@@ -15,7 +15,7 @@
         <div class="dice-set" :class="{ 'dice-set-four': diceCount === 4 }">
           <Transition
             v-for="(roll, index) in diceForPlayer(playerRoll)"
-            :key="roll?.id ?? `player-${playerRoll.playerNumber}-die-${index}`"
+            :key="`player-${playerRoll.playerNumber}-die-${index}`"
             name="dice-shake"
             mode="out-in"
           >
