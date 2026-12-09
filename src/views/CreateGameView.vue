@@ -16,7 +16,6 @@ import { createGame } from '../api/diceGames.js';
 import CreateGameForm from '../components/game/CreateGameForm.vue';
 import PageHeader from '../components/layout/PageHeader.vue';
 import { prepareWinnerJingle } from '../game/jingle.js';
-import { gameRoomLocation } from '../router/gameRoomLocation.js';
 
 const router = useRouter();
 const isSubmitting = ref(false);
@@ -32,7 +31,7 @@ async function submitGame(settings) {
   try {
     const game = await createGame(settings);
 
-    router.push(gameRoomLocation(game.id, settings));
+    router.push({ name: 'game-room', params: { gameId: game.id } });
   } catch (e) {
     error.value = e.message;
   } finally {

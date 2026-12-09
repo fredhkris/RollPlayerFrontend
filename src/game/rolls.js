@@ -1,10 +1,6 @@
 export const DICE_SIDE_OPTIONS = [4, 6, 8, 10, 12, 20];
 export const DEFAULT_DICE_SIDES = 6;
 
-export function isAllowedDiceSides(sides) {
-  return DICE_SIDE_OPTIONS.includes(sides);
-}
-
 export function diceTypeLabel(sides) {
   return `D${sides}`;
 }
