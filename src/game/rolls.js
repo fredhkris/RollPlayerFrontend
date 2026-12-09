@@ -125,6 +125,23 @@ export function latestRoundResult(rolls, diceCount = 1, players = [
   return roundResults.at(-1) ?? null;
 }
 
+export function latestRollsByPlayer(rolls, players, diceCount = 1) {
+  const rollsPerRound = diceCount * players.length;
+  const currentRoundStart = Math.floor(Math.max(rolls.length - 1, 0) / rollsPerRound) * rollsPerRound;
+  const rollsByPlayer = new Map();
+
+  for (const roll of rolls.slice(currentRoundStart)) {
+    const playerRolls = rollsByPlayer.get(roll.playerNumber) ?? [];
+    playerRolls.push(roll);
+    rollsByPlayer.set(roll.playerNumber, playerRolls);
+  }
+
+  return players.map((player) => ({
+    playerNumber: player.number,
+    dice: (rollsByPlayer.get(player.number) ?? []).slice(-diceCount),
+  }));
+}
+
 export function scoresFromRolls(rolls, players, diceCount = 1) {
   const roundResults = completedRoundResults(rolls, players, diceCount);
   return scoresFromRoundResults(roundResults, players);

@@ -1,9 +1,7 @@
 <template>
   <section class="dice-display text-center">
     <p class="dice-caption text-uppercase small fw-semibold mb-3">
-      <svg class="me-2" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-        <path d="M3 1.5A1.5 1.5 0 0 0 1.5 3v10A1.5 1.5 0 0 0 3 14.5h10a1.5 1.5 0 0 0 1.5-1.5V3A1.5 1.5 0 0 0 13 1.5H3Zm1.5 3A1.5 1.5 0 1 1 7.5 4.5a1.5 1.5 0 0 1-3 0Zm7 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3ZM8 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/>
-      </svg>
+      <DiceIcon class="me-2" />
       Seneste kast
     </p>
     <div class="player-dice-row">
@@ -25,11 +23,7 @@
               :key="roll?.id ?? `player-${playerRoll.playerNumber}-die-${index}-empty`"
               class="dice-result"
               role="img"
-              :aria-label="
-                roll
-                  ? `${playerLabel(playerRoll.playerNumber)}, terning ${index + 1}: ${roll.value}`
-                  : `Intet kast endnu for ${playerLabel(playerRoll.playerNumber)}, terning ${index + 1}`
-              "
+              :aria-label="dieLabel(playerRoll.playerNumber, roll, index)"
             >
               <span class="die-number">{{ roll?.value ?? '–' }}</span>
             </div>
@@ -46,6 +40,7 @@
 
 <script setup>
 import { playerLabel } from '../../game/rolls.js';
+import DiceIcon from '../icons/DiceIcon.vue';
 
 const props = defineProps({
   playerRolls: { type: Array, required: true },
@@ -57,6 +52,13 @@ function diceForPlayer(playerRoll) {
   return Array.from({ length: props.diceCount }, (_, index) => playerRoll.dice[index] ?? null);
 }
 
+function dieLabel(playerNumber, roll, index) {
+  const die = `terning ${index + 1}`;
+
+  return roll
+    ? `${playerLabel(playerNumber)}, ${die}: ${roll.value}`
+    : `Intet kast endnu for ${playerLabel(playerNumber)}, ${die}`;
+}
 </script>
 
 <style scoped>
@@ -65,7 +67,7 @@ function diceForPlayer(playerRoll) {
 }
 
 .dice-caption {
-  color: #a8c8ad;
+  color: var(--rp-accent);
   letter-spacing: 0.08em;
 }
 
@@ -91,11 +93,11 @@ function diceForPlayer(playerRoll) {
 }
 
 .player-die-1 .player-die-name {
-  color: #ff9caf;
+  color: var(--rp-player-1);
 }
 
 .player-die-2 .player-die-name {
-  color: #a9c7ff;
+  color: var(--rp-player-2);
 }
 
 .dice-set {
@@ -117,7 +119,6 @@ function diceForPlayer(playerRoll) {
   width: 4rem;
   height: 4rem;
   flex: 0 0 4rem;
-  aspect-ratio: 1;
   padding: 0.65rem;
   place-items: center;
   border: 1px solid rgba(132, 174, 139, 0.3);
@@ -129,15 +130,15 @@ function diceForPlayer(playerRoll) {
 }
 
 .player-die-1 .dice-result {
-  background: #38212d;
+  background: var(--rp-player-1-background);
   border-color: rgba(255, 156, 175, 0.35);
-  color: #ff9caf;
+  color: var(--rp-player-1);
 }
 
 .player-die-2 .dice-result {
-  background: #202b42;
+  background: var(--rp-player-2-background);
   border-color: rgba(169, 199, 255, 0.35);
-  color: #a9c7ff;
+  color: var(--rp-player-2);
 }
 
 .die-number {
@@ -183,12 +184,12 @@ function diceForPlayer(playerRoll) {
 }
 
 .dice-subtitle {
-  color: #a6b1a7;
+  color: var(--rp-muted);
   font-size: 0.72rem;
 }
 
 .dice-error {
-  color: #ff8793;
+  color: var(--rp-error);
 }
 
 @media (max-width: 991.98px) {

@@ -1,0 +1,87 @@
+:root {
+  --rp-text: #f0f4ef;
+  --rp-muted: #a6b1a7;
+  --rp-accent: #a8c8ad;
+  --rp-accent-light: #dce9de;
+  --rp-error: #ff8793;
+  --rp-gold: #ffd36b;
+  --rp-player-1: #ff9caf;
+  --rp-player-2: #a9c7ff;
+  --rp-player-1-background: #38212d;
+  --rp-player-2-background: #202b42;
+  --rp-border: rgba(132, 174, 139, 0.16);
+  --rp-panel-background: linear-gradient(155deg, #1d271f, #171f19);
+}
+
+.rollplay-page {
+  background:
+    radial-gradient(ellipse at 12% 0, rgba(255, 193, 7, 0.1), transparent 28rem),
+    radial-gradient(ellipse at 88% 8%, rgba(71, 126, 84, 0.18), transparent 32rem),
+    radial-gradient(ellipse at 50% 85%, rgba(13, 202, 240, 0.08), transparent 35rem),
+    #101713;
+  color: var(--rp-text);
+}
+
+.rollplay-card {
+  overflow: hidden;
+  border: 1px solid var(--rp-border);
+  border-radius: 1.25rem;
+  background: var(--rp-panel-background);
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.24);
+  color: #f4f2fb;
+}
+
+.rollplay-card .form-eyebrow {
+  color: var(--rp-accent);
+  letter-spacing: 0.12em;
+}
+
+.rollplay-card .form-description {
+  color: #aaa7bb;
+}
+
+.rollplay-card .form-label {
+  color: var(--rp-accent-light);
+}
+
+.rollplay-card .form-select,
+.rollplay-card .form-control {
+  border-color: rgba(132, 174, 139, 0.3);
+  background-color: #202b23;
+  color: var(--rp-text);
+}
+
+.rollplay-card .form-select:focus,
+.rollplay-card .form-control:focus {
+  border-color: var(--rp-accent);
+  box-shadow: 0 0 0 0.2rem rgba(132, 174, 139, 0.18);
+}
+
+.rollplay-card .form-error {
+  color: var(--rp-error);
+}
+
+.rollplay-button {
+  padding: 0.75rem 1rem;
+  border: 1px solid #6f9c78;
+  border-radius: 0.75rem;
+  background: linear-gradient(110deg, #34734d, #285b3e);
+  color: #fff;
+  font-weight: 600;
+  transition: transform 160ms ease;
+}
+
+.rollplay-button:hover:not(:disabled),
+.rollplay-button:focus-visible:not(:disabled) {
+  border-color: var(--rp-accent);
+  background: linear-gradient(110deg, #40845a, #306b47);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.rollplay-button:disabled {
+  border-color: #536b58;
+  background: #34463a;
+  color: #bac8bc;
+  opacity: 0.8;
+}
