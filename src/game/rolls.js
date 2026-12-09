@@ -95,23 +95,6 @@ function scoresFromRoundResults(roundResults, players) {
   }));
 }
 
-const pipLayouts = {
-  1: [5],
-  2: [3, 7],
-  3: [3, 5, 7],
-  4: [1, 3, 7, 9],
-  5: [1, 3, 5, 7, 9],
-  6: [1, 3, 4, 6, 7, 9],
-};
-
-export function pipPositions(value) {
-  return pipLayouts[value] ?? [];
-}
-
-export function usesPips(sides) {
-  return sides <= 6;
-}
-
 export function latestRoundResult(rolls, diceCount = 1, players = [
   { number: 1 },
   { number: 2 },
