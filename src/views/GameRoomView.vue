@@ -177,7 +177,7 @@ async function startRematch() {
   try {
     const game = await createGame({
       players: [],
-      numberOfDice: Array.from({ length: props.diceCount }, () => ({ sides: 6 })),
+      numberOfDice: Array.from({ length: props.diceCount }, () => ({ sides: props.sides })),
       currentplayerId: 0,
       createdAt: new Date().toISOString(),
     });
@@ -186,11 +186,13 @@ async function startRematch() {
           endCondition: props.endCondition,
           roundLimit: String(props.roundLimit),
           diceCount: String(props.diceCount),
+          sides: String(props.sides),
         }
       : {
           endCondition: props.endCondition,
           targetScore: String(props.targetScore),
           diceCount: String(props.diceCount),
+          sides: String(props.sides),
         };
 
     await router.push({ name: 'game-room', params: { gameId: game.id }, query });
