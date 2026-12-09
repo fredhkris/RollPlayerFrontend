@@ -21,6 +21,10 @@
             <path d="M 2 8 H 13 M 9 4 L 13 8 L 9 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </RouterLink>
+        <p class="lobby-register mt-4 mb-0">
+          Ny spiller?
+          <RouterLink id="lobby-register-link" class="lobby-register-link" to="/register">Opret en profil</RouterLink>
+        </p>
       </section>
     </div>
   </main>
@@ -83,6 +87,20 @@
   box-shadow: 0 0.9rem 1.8rem rgba(38, 91, 56, 0.36);
   color: #fff;
   transform: translateY(-2px);
+}
+
+.lobby-register {
+  color: #a6b1a7;
+}
+
+.lobby-register-link {
+  color: #a8c8ad;
+  font-weight: 600;
+}
+
+.lobby-register-link:hover,
+.lobby-register-link:focus-visible {
+  color: #dce9de;
 }
 
 @media (max-width: 575.98px) {

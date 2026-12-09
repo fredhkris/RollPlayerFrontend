@@ -1,5 +1,15 @@
 const baseUrl = import.meta.env.VITE_API_URL;
 
+// An error response from the API; detail is the server's own message, if it sent one
+export class ApiError extends Error {
+  constructor(status, detail) {
+    super(`Serveren svarede med fejl ${status}. ${detail}`.trim());
+    this.name = 'ApiError';
+    this.status = status;
+    this.detail = detail;
+  }
+}
+
 export async function request(path, { method = 'GET', body } = {}) {
   const headers = { Accept: 'application/json' };
   if (body !== undefined) {
@@ -18,9 +28,19 @@ export async function request(path, { method = 'GET', body } = {}) {
   }
 
   if (!response.ok) {
-    const detail = (await response.text()).trim();
-    throw new Error(`Serveren svarede med fejl ${response.status}. ${detail}`.trim());
+    throw new ApiError(response.status, await readErrorDetail(response));
   }
 
   return response.json();
+}
+
+// The API sends a plain message as a JSON string ("..."), so unwrap it before showing it
+async function readErrorDetail(response) {
+  const text = (await response.text()).trim();
+  try {
+    const parsed = JSON.parse(text);
+    return typeof parsed === 'string' ? parsed : text;
+  } catch {
+    return text;
+  }
 }
