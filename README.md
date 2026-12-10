@@ -1,34 +1,41 @@
-# RollPlay
+# RollPlay frontend
 
-## Getting started
+Vue 3 + Vite frontend for RollPlay, a two-player dice game. It needs the
+[RollPlayREST](https://github.com/kronmann23-arch/RollPlayREST) API, where games, rolls and users are stored. A
+Raspberry Pi posts the dice rolls to the same API.
 
-### Requirements
+## Run
 
-- [Node.js](https://nodejs.org/) 20 or newer (includes `npm`)
-
-### Install and run
+Needs Node.js 20 or newer.
 
 ```sh
 npm install
 npm run dev
 ```
 
-The Vite development server includes the Vue DevTools overlay.
+The app runs on `http://localhost:5173`. The port is fixed, because the API only accepts requests from it (CORS);
+if 5173 is taken, Vite stops instead of picking another port.
 
-## Commands
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server with live reload |
+| `npm run build` | Builds the site into `dist/` (the only check: there are no tests) |
+| `npm run preview` | Serves `dist/` locally |
 
-| Command           | What it does                                          |
-| ----------------- | ----------------------------------------------------- |
-| `npm run dev`     | Starts the dev server with live reload on port 5173   |
-| `npm run build`   | Builds the production site into `dist/`               |
-| `npm run preview` | Serves the built `dist/` folder locally to check it   |
+## API
+
+`.env` points at the **production** API, so `npm run dev` works on its own, but games and users you create are real.
+
+To use a local API instead:
+
+1. Run RollPlayREST (see its README). It listens on `http://localhost:5077`.
+2. Create `.env.local` with `VITE_API_URL=http://localhost:5077` (git-ignored), then restart `npm run dev`.
 
 ## Gameplay
 
-When creating a game, choose whether it ends when a player reaches a target
-score (50 by default) or after a round limit (10 by default). A round counts
-once both players have rolled. The game room then shows the final standings,
-announces the highest-scoring player, and plays a short winner jingle.
-After a game ends, **Spil igen** creates a fresh game with the same settings
-and takes the shared game screen directly to the new game. No link needs to be
-copied or shared.
+A game ends at a target score (50 by default) or after a round limit (10 by default); a round counts once both players
+have rolled. **Spil igen** starts a new game with the same settings.
+
+## Deployment
+
+A push to `main` deploys to Azure Static Web Apps; a push that only changes docs doesn't.
