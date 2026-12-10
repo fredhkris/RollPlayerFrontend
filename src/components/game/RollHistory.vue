@@ -9,7 +9,7 @@
         >
           <span class="roll-die-number">{{ roll.value }}</span>
         </span>
-        <div class="min-w-0 flex-grow-1">
+        <div class="roll-details flex-grow-1">
           <div class="roll-player text-truncate">{{ playerLabel(roll.playerNumber) }}</div>
           <div class="roll-number">Kast nr. {{ roll.throwNumber }}</div>
         </div>
@@ -73,6 +73,10 @@ const newestFirst = computed(() => [...props.rolls].reverse());
   place-items: center;
   background: #2b3d30;
   color: #b6d1bc;
+}
+
+.roll-details {
+  min-width: 0;
 }
 
 .roll-die-number {

@@ -11,9 +11,7 @@
         ]"
       >
         <span class="player-icon d-inline-flex align-items-center justify-content-center rounded-circle" aria-hidden="true">
-          <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor">
-            <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm5.5 6a5.5 5.5 0 0 0-11 0h11Z"/>
-          </svg>
+          <PlayerIcon />
         </span>
         <span class="flex-grow-1">{{ playerLabel(player.number) }}</span>
         <span class="score-pill badge rounded-pill">{{ player.score }}</span>
@@ -25,6 +23,7 @@
 <script setup>
 import { computed } from 'vue';
 import { playerLabel } from '../../game/rolls.js';
+import PlayerIcon from '../icons/PlayerIcon.vue';
 import GamePanel from './GamePanel.vue';
 
 const props = defineProps({
@@ -64,13 +63,13 @@ const leaderNumber = computed(() => {
 }
 
 .player-one {
-  background: #38212d;
-  color: #ff9caf;
+  background: var(--rp-player-1-background);
+  color: var(--rp-player-1);
 }
 
 .player-two {
-  background: #202b42;
-  color: #a9c7ff;
+  background: var(--rp-player-2-background);
+  color: var(--rp-player-2);
 }
 
 .player-icon {
