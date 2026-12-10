@@ -15,6 +15,8 @@
         <ArrowIcon direction="left" />
         Tilbage til forsiden
       </RouterLink>
+      <!-- ms-auto keeps the badge on the right when it wraps to its own line on small screens -->
+      <UserBadge class="ms-auto" />
     </div>
   </header>
 </template>
@@ -22,6 +24,7 @@
 <script setup>
 import ArrowIcon from '../icons/ArrowIcon.vue';
 import LogoMark from './LogoMark.vue';
+import UserBadge from './UserBadge.vue';
 
 defineProps({
   title: { type: String, required: true },
