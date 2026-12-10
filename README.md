@@ -1,8 +1,9 @@
 # RollPlay frontend
 
-Vue 3 + Vite frontend for RollPlay, a two-player dice game. It needs the
-[RollPlayREST](https://github.com/kronmann23-arch/RollPlayREST) API, where games, rolls and users are stored. A
-Raspberry Pi posts the dice rolls to the same API.
+The web app for **RollPlay**, a two-player dice game, built with Vue 3 and Vite.
+
+It runs on top of the [RollPlayREST](https://github.com/kronmann23-arch/RollPlayREST) API, which stores
+games, rolls and users. The dice are rolled on a Raspberry Pi, which sends each roll to the same API.
 
 ## Run
 
