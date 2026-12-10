@@ -1,5 +1,6 @@
 <template>
-  <main class="rollplay-page container-fluid min-vh-100 d-flex align-items-center justify-content-center px-3 py-5">
+  <main class="rollplay-page container-fluid min-vh-100 d-flex align-items-center justify-content-center px-3 py-5 position-relative">
+    <UserBadge class="lobby-user position-absolute" />
     <div class="row justify-content-center w-100">
       <section class="col-12 col-md-8 col-lg-6 lobby-content text-center">
         <LogoMark large class="mb-4" />
@@ -10,9 +11,10 @@
           Opret nyt spil
           <ArrowIcon direction="right" :size="18" />
         </RouterLink>
-        <p class="lobby-register mt-4 mb-0">
-          Ny spiller?
-          <RouterLink id="lobby-register-link" class="lobby-register-link" to="/register">Opret en profil</RouterLink>
+        <!-- Sign-up is reached from the login page ("Ny spiller? Opret en profil") -->
+        <p v-if="!isLoggedIn" class="lobby-register mt-4 mb-0">
+          Har du en profil?
+          <RouterLink id="lobby-login-link" class="lobby-register-link" to="/login">Log ind</RouterLink>
         </p>
       </section>
     </div>
@@ -20,11 +22,20 @@
 </template>
 
 <script setup>
+import { useSession } from '../auth/useSession.js';
 import ArrowIcon from '../components/icons/ArrowIcon.vue';
 import LogoMark from '../components/layout/LogoMark.vue';
+import UserBadge from '../components/layout/UserBadge.vue';
+
+const { isLoggedIn } = useSession();
 </script>
 
 <style scoped>
+.lobby-user {
+  top: 1.25rem;
+  right: 1.25rem;
+}
+
 .lobby-content {
   padding: 3rem 2rem;
   border: 1px solid var(--rp-border);

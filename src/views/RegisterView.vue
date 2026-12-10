@@ -9,6 +9,9 @@
           :success-message="successMessage"
           @submit="submitRegistration"
         />
+        <p v-if="successMessage" class="text-center mt-3 mb-0">
+          <RouterLink id="register-login-link" class="btn rollplay-button" to="/login">Log ind</RouterLink>
+        </p>
       </div>
     </div>
   </main>

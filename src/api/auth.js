@@ -6,3 +6,8 @@ export const USERNAME_MAX_LENGTH = 50;
 export function registerUser({ username, password }) {
   return request('/api/Auth/register', { method: 'POST', body: { username, password } });
 }
+
+// Resolves to { token, username }; a wrong username or password is a 401 ApiError
+export function loginUser({ username, password }) {
+  return request('/api/Auth/login', { method: 'POST', body: { username, password } });
+}
