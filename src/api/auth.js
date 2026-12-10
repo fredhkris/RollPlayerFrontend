@@ -11,3 +11,8 @@ export function registerUser({ username, password }) {
 export function loginUser({ username, password }) {
   return request('/api/Auth/login', { method: 'POST', body: { username, password } });
 }
+
+// Tells the API to reject this token from now on (204); a token it can't read is a 401 ApiError
+export function logoutUser(token) {
+  return request('/api/Auth/logout', { method: 'POST', token });
+}
