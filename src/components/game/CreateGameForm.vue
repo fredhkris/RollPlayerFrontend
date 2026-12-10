@@ -1,5 +1,5 @@
 <template>
-  <section class="create-game-card card">
+  <section class="rollplay-card card">
     <div class="card-body p-4 p-md-5">
       <p class="form-eyebrow text-uppercase small fw-semibold mb-2">Terningespil</p>
       <h2 class="h3 mb-2">Opret nyt spil</h2>
@@ -43,7 +43,7 @@
           >
         </div>
         <div class="d-grid">
-          <button class="btn create-submit" type="submit" :disabled="isSubmitting">
+          <button class="btn rollplay-button create-submit" type="submit" :disabled="isSubmitting">
             {{ isSubmitting ? 'Opretter spil...' : 'Opret spil' }}
           </button>
         </div>
@@ -88,70 +88,3 @@ function submit() {
 }
 </script>
 
-<style scoped>
-.create-game-card {
-  overflow: hidden;
-  border: 1px solid rgba(132, 174, 139, 0.16);
-  border-radius: 1.25rem;
-  background: linear-gradient(155deg, #1d271f, #171f19);
-  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.24);
-  color: #f4f2fb;
-}
-
-.form-eyebrow {
-  color: #a8c8ad;
-  letter-spacing: 0.12em;
-}
-
-.form-description {
-  color: #aaa7bb;
-}
-
-.form-label {
-  color: #dce9de;
-}
-
-.form-select,
-.form-control {
-  border-color: rgba(132, 174, 139, 0.3);
-  background-color: #202b23;
-  color: #f0f4ef;
-}
-
-.form-select:focus,
-.form-control:focus {
-  border-color: #a8c8ad;
-  box-shadow: 0 0 0 0.2rem rgba(132, 174, 139, 0.18);
-}
-
-.form-error {
-  color: #ff8793;
-}
-
-.create-submit {
-  padding: 0.75rem 1rem;
-  border: 1px solid #6f9c78;
-  border-radius: 0.75rem;
-  background: linear-gradient(110deg, #34734d, #285b3e);
-  box-shadow: 0 0.5rem 1.25rem rgba(38, 91, 56, 0.24);
-  color: #fff;
-  font-weight: 600;
-  transition: transform 160ms ease, box-shadow 160ms ease;
-}
-
-.create-submit:hover:not(:disabled),
-.create-submit:focus-visible {
-  border-color: #a8c8ad;
-  background: linear-gradient(110deg, #40845a, #306b47);
-  box-shadow: 0 0.75rem 1.5rem rgba(38, 91, 56, 0.32);
-  color: #fff;
-  transform: translateY(-2px);
-}
-
-.create-submit:disabled {
-  border-color: #536b58;
-  background: #34463a;
-  color: #bac8bc;
-  opacity: 0.8;
-}
-</style>

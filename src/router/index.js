@@ -2,11 +2,13 @@ import { createRouter, createWebHistory } from 'vue-router';
 import CreateGameView from '../views/CreateGameView.vue';
 import GameLobbyView from '../views/GameLobbyView.vue';
 import GameRoomView from '../views/GameRoomView.vue';
+import RegisterView from '../views/RegisterView.vue';
 import { DEFAULT_DICE_SIDES, isAllowedDiceSides } from '../game/rolls.js';
 
 const routes = [
   { path: '/', name: 'lobby', component: GameLobbyView },
   { path: '/games/new', name: 'create-game', component: CreateGameView },
+  { path: '/register', name: 'register', component: RegisterView },
   {
     path: '/games/:gameId',
     name: 'game-room',
