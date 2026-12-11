@@ -61,6 +61,14 @@ const playerLabel = usePlayerName();
   background: var(--rp-player-2);
 }
 
+.winner-player-3 .winner-color-indicator {
+  background: var(--rp-player-3);
+}
+
+.winner-player-4 .winner-color-indicator {
+  background: var(--rp-player-4);
+}
+
 .winner-name {
   color: var(--rp-text);
   font-weight: 700;

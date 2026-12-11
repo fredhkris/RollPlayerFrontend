@@ -7,8 +7,12 @@
   --rp-gold: #ffd36b;
   --rp-player-1: #ff9caf;
   --rp-player-2: #a9c7ff;
+  --rp-player-3: #9fe0a6;
+  --rp-player-4: #ffdf7a;
   --rp-player-1-background: #38212d;
   --rp-player-2-background: #202b42;
+  --rp-player-3-background: #1c3a25;
+  --rp-player-4-background: #3a3119;
   --rp-border: rgba(132, 174, 139, 0.16);
   --rp-panel-background: linear-gradient(155deg, #1d271f, #171f19);
 }

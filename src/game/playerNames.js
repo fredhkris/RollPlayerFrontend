@@ -1,5 +1,5 @@
 import { inject, provide } from 'vue';
-import { playerLabel } from './rolls.js';
+import { MAX_PLAYERS, playerLabel } from './rolls.js';
 
 const PLAYER_NAME_KEY = Symbol('playerName');
 
@@ -14,5 +14,5 @@ export function usePlayerName() {
 }
 
 export function playerColor(playerNumber) {
-  return ((playerNumber - 1) % 2) + 1;
+  return ((playerNumber - 1) % MAX_PLAYERS) + 1;
 }

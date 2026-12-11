@@ -6,7 +6,7 @@
         :key="player.number"
         class="player-score d-flex align-items-center gap-2 mb-2"
         :class="[
-          playerColor(player.number) === 1 ? 'player-one' : 'player-two',
+          `player-color-${playerColor(player.number)}`,
           { 'is-leading': player.number === leaderNumber },
         ]"
       >
@@ -64,14 +64,24 @@ const playerLabel = usePlayerName();
   box-shadow: 0 0 0 1px rgba(132, 174, 139, 0.3);
 }
 
-.player-one {
+.player-color-1 {
   background: var(--rp-player-1-background);
   color: var(--rp-player-1);
 }
 
-.player-two {
+.player-color-2 {
   background: var(--rp-player-2-background);
   color: var(--rp-player-2);
+}
+
+.player-color-3 {
+  background: var(--rp-player-3-background);
+  color: var(--rp-player-3);
+}
+
+.player-color-4 {
+  background: var(--rp-player-4-background);
+  color: var(--rp-player-4);
 }
 
 .player-icon {

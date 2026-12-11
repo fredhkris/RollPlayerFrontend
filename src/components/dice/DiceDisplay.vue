@@ -100,6 +100,14 @@ const playerLabel = usePlayerName();
   color: var(--rp-player-2);
 }
 
+.player-die-3 .player-die-name {
+  color: var(--rp-player-3);
+}
+
+.player-die-4 .player-die-name {
+  color: var(--rp-player-4);
+}
+
 .dice-set {
   display: flex;
   width: 100%;
@@ -139,6 +147,18 @@ const playerLabel = usePlayerName();
   background: var(--rp-player-2-background);
   border-color: rgba(169, 199, 255, 0.35);
   color: var(--rp-player-2);
+}
+
+.player-die-3 .dice-result {
+  background: var(--rp-player-3-background);
+  border-color: rgba(159, 224, 166, 0.35);
+  color: var(--rp-player-3);
+}
+
+.player-die-4 .dice-result {
+  background: var(--rp-player-4-background);
+  border-color: rgba(255, 223, 122, 0.35);
+  color: var(--rp-player-4);
 }
 
 .die-number {
