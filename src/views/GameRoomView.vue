@@ -21,6 +21,7 @@
           />
           <template v-if="gameEnd">
             <GameEndPanel :result="gameEnd" />
+            <p v-if="resultMessage" id="result-saved" class="result-saved mb-0" role="status">{{ resultMessage }}</p>
             <p v-if="rematchError" class="rematch-error mb-0" role="alert">{{ rematchError }}</p>
             <button class="btn rollplay-button new-game-button" type="button" :disabled="isCreatingRematch" @click="startRematch">
               {{ isCreatingRematch ? 'Opretter revanche...' : 'Spil igen' }}
@@ -69,6 +70,7 @@ import { useDiceRolls } from '../game/useDiceRolls.js';
 import { providePlayerNames } from '../game/playerNames.js';
 import { ApiError } from '../api/client.js';
 import { createGame, getGame } from '../api/diceGames.js';
+import { saveGameResult } from '../api/history.js';
 import { useSession } from '../auth/useSession.js';
 import { gameRoomLocation } from '../router/gameRoomLocation.js';
 
@@ -84,7 +86,8 @@ const props = defineProps({
 const router = useRouter();
 const isCreatingRematch = ref(false);
 const rematchError = ref('');
-const { token } = useSession();
+const { isLoggedIn, token, username } = useSession();
+const resultMessage = ref('');
 const gameName = 'Standardspil';
 const gamePlayers = ref([]);
 
@@ -120,6 +123,26 @@ const gameEnd = computed(() => gameEndResult(rolls.value, players.value, {
 }));
 let hasPlayedJingle = false;
 
+async function saveResult(result) {
+  const isPlayer = gamePlayers.value.some((player) => player.username === username.value);
+  if (!isLoggedIn.value || !isPlayer) {
+    return;
+  }
+
+  const scores = result.scores.map((player) => ({ playerNumber: player.number, score: player.score }));
+  try {
+    await saveGameResult(props.gameId, scores, token.value);
+    resultMessage.value = 'Resultatet er gemt i din spilhistorik.';
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 409) {
+      resultMessage.value = 'Resultatet er gemt i din spilhistorik.';
+    } else {
+      console.error('Kunne ikke gemme resultatet.', e);
+      resultMessage.value = 'Resultatet kunne ikke gemmes i spilhistorikken.';
+    }
+  }
+}
+
 async function startRematch() {
   if (isCreatingRematch.value) {
     return;
@@ -151,6 +174,7 @@ watch(gameEnd, (result) => {
   }
 
   stopPolling();
+  saveResult(result);
 
   if (!hasPlayedJingle) {
     hasPlayedJingle = true;
@@ -204,6 +228,12 @@ watch(gameEnd, (result) => {
 
 .new-game-button:disabled {
   cursor: wait;
+}
+
+.result-saved {
+  color: var(--rp-muted);
+  font-size: 0.9rem;
+  text-align: center;
 }
 
 .rematch-error {
