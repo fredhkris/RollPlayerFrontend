@@ -3,6 +3,7 @@ import CreateGameView from '../views/CreateGameView.vue';
 import GameRoomView from '../views/GameRoomView.vue';
 import HomeView from '../views/HomeView.vue';
 import LoginView from '../views/LoginView.vue';
+import ProfileView from '../views/ProfileView.vue';
 import RegisterView from '../views/RegisterView.vue';
 import { useSession } from '../auth/useSession.js';
 import { DEFAULT_DICE_SIDES, isAllowedDiceSides } from '../game/rolls.js';
@@ -12,6 +13,7 @@ const routes = [
   { path: '/games/new', name: 'create-game', component: CreateGameView, meta: { requiresLogin: true } },
   { path: '/register', name: 'register', component: RegisterView },
   { path: '/login', name: 'login', component: LoginView },
+  { path: '/profile', name: 'profile', component: ProfileView, meta: { requiresLogin: true } },
   {
     path: '/games/:gameId',
     name: 'game-room',
