@@ -30,23 +30,18 @@
           <template v-else>
             <RoundResultPanel :round="latestRound" />
             <TurnIndicator :player-number="currentPlayerNumber" />
-            <div v-if="isCreator" class="end-game d-flex flex-column align-items-center gap-2">
-              <template v-if="isConfirmingEnd">
-                <p class="end-game-question mb-0">Afslut spillet nu? Den med flest point vinder, og en runde i gang tæller ikke med.</p>
-                <div class="d-flex gap-2">
-                  <button id="confirm-end-game" class="btn btn-danger btn-sm" type="button" :disabled="isEndingGame" @click="endGame">
-                    {{ isEndingGame ? 'Afslutter...' : 'Ja, afslut spillet' }}
-                  </button>
-                  <button id="cancel-end-game" class="btn btn-outline-light btn-sm" type="button" :disabled="isEndingGame" @click="isConfirmingEnd = false">
-                    Fortsæt spillet
-                  </button>
-                </div>
-              </template>
-              <button v-else id="end-game-button" class="btn btn-outline-danger btn-sm" type="button" @click="isConfirmingEnd = true">
-                Afslut spil
-              </button>
-              <p v-if="endGameError" id="end-game-error" class="end-game-error mb-0" role="alert">{{ endGameError }}</p>
-            </div>
+            <button v-if="isCreator" id="end-game-button" class="btn end-game-button d-inline-flex align-items-center gap-2" type="button" @click="openEndGameDialog">
+              <span class="end-game-icon" aria-hidden="true"></span>
+              Afslut spil
+            </button>
+            <EndGameDialog
+              v-if="isConfirmingEnd"
+              :players="playersWithScores"
+              :is-ending="isEndingGame"
+              :error="endGameError"
+              @confirm="endGame"
+              @cancel="isConfirmingEnd = false"
+            />
           </template>
         </div>
       </section>
@@ -68,6 +63,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import DiceDisplay from '../components/dice/DiceDisplay.vue';
+import EndGameDialog from '../components/game/EndGameDialog.vue';
 import GameEndPanel from '../components/game/GameEndPanel.vue';
 import RollHistory from '../components/game/RollHistory.vue';
 import RoundResultPanel from '../components/game/RoundResultPanel.vue';
@@ -170,6 +166,11 @@ let savingResult = null;
 function saveResultOnce(result) {
   savingResult ??= saveResult(result);
   return savingResult;
+}
+
+function openEndGameDialog() {
+  endGameError.value = '';
+  isConfirmingEnd.value = true;
 }
 
 async function endGame() {
@@ -315,14 +316,36 @@ watch(gameEnd, (result) => {
   text-align: center;
 }
 
-.end-game-question {
-  max-width: 24rem;
-  color: #e4e6d9;
-  font-size: 0.9rem;
-  text-align: center;
+.end-game-button {
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(255, 135, 147, 0.32);
+  border-radius: 0.75rem;
+  background: rgba(56, 33, 45, 0.55);
+  color: #ffc2c9;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
 }
 
-.end-game-error,
+.end-game-button:hover,
+.end-game-button:focus-visible {
+  border-color: var(--rp-error);
+  background: rgba(86, 40, 52, 0.75);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.end-game-button:focus-visible {
+  box-shadow: 0 0 0 0.2rem rgba(255, 135, 147, 0.22);
+}
+
+.end-game-icon {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 0.15rem;
+  background: currentColor;
+}
+
 .rematch-error {
   color: var(--rp-error);
   text-align: center;
