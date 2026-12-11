@@ -3,10 +3,19 @@
     <div class="card-body p-4 p-md-5">
       <p class="form-eyebrow text-uppercase small fw-semibold mb-2">Terningespil</p>
       <h2 class="h3 mb-2">Opret nyt spil</h2>
-      <p class="form-description mb-4">Vælg, hvornår spillet skal afsluttes.</p>
+      <p class="form-description mb-4">Vælg dine medspillere, og hvornår spillet skal afsluttes.</p>
 
       <form @submit.prevent="submit">
-        <p v-if="error" class="form-error mb-3" role="alert">{{ error }}</p>
+        <p v-if="error || missingPlayer" id="create-error" class="form-error mb-3" role="alert">
+          {{ missingPlayer ? 'Tilføj mindst én medspiller.' : error }}
+        </p>
+        <PlayerPicker
+          v-model="playerIds"
+          :users="users"
+          :creator-name="creatorName"
+          :is-loading="usersLoading"
+          :load-error="usersError"
+        />
         <div class="mb-3">
           <label class="form-label" for="end-condition">Spillet slutter efter</label>
           <select id="end-condition" v-model="endCondition" class="form-select">
@@ -53,15 +62,28 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
+import PlayerPicker from './PlayerPicker.vue';
 import { DEFAULT_DICE_SIDES, DICE_SIDE_OPTIONS, diceTypeLabel } from '../../game/rolls.js';
 
 defineProps({
   isSubmitting: { type: Boolean, default: false },
   error: { type: String, default: '' },
+  users: { type: Array, default: () => [] },
+  usersLoading: { type: Boolean, default: false },
+  usersError: { type: String, default: '' },
+  creatorName: { type: String, required: true },
 });
 
 const emit = defineEmits(['submit']);
+const playerIds = ref([]);
+const missingPlayer = ref(false);
+
+watch(playerIds, (ids) => {
+  if (ids.length > 0) {
+    missingPlayer.value = false;
+  }
+});
 const endCondition = ref('target-score');
 const diceCount = ref(1);
 const sides = ref(DEFAULT_DICE_SIDES);
@@ -79,7 +101,13 @@ const limit = computed({
 });
 
 function submit() {
+  if (playerIds.value.length === 0) {
+    missingPlayer.value = true;
+    return;
+  }
+
   emit('submit', {
+    playerIds: playerIds.value,
     endCondition: endCondition.value,
     limit: limit.value,
     diceCount: diceCount.value,

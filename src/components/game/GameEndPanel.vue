@@ -1,22 +1,33 @@
 <template>
   <section class="game-end-panel" role="status" aria-live="polite">
-    <p class="result-label text-uppercase fw-semibold mb-2">Spillet er slut</p>
+    <p class="result-label text-uppercase fw-semibold mb-2">
+      {{ result.reason === 'stopped' ? 'Spillet blev afsluttet før tid' : 'Spillet er slut' }}
+    </p>
     <h2 v-if="result.winnerPlayerNumber !== null" class="game-end-title">
       {{ playerLabel(result.winnerPlayerNumber) }} vinder!
     </h2>
     <h2 v-else class="game-end-title">Spillet endte uafgjort</h2>
-    <p class="game-end-summary mb-0">
+    <p v-if="result.reason === 'stopped' && result.roundsPlayed === 0" class="game-end-summary mb-0">
+      Spillet blev stoppet, før første runde var færdig.
+    </p>
+    <p v-else-if="result.reason === 'stopped'" class="game-end-summary mb-0">
+      Spillet blev stoppet efter {{ result.roundsPlayed }} {{ result.roundsPlayed === 1 ? 'færdig runde' : 'færdige runder' }}.
+      En runde i gang tæller ikke med.
+    </p>
+    <p v-else class="game-end-summary mb-0">
       Spillet sluttede efter {{ result.roundsPlayed }} {{ result.roundsPlayed === 1 ? 'runde' : 'runder' }}.
     </p>
   </section>
 </template>
 
 <script setup>
-import { playerLabel } from '../../game/rolls.js';
+import { usePlayerName } from '../../game/playerNames.js';
 
 defineProps({
   result: { type: Object, required: true },
 });
+
+const playerLabel = usePlayerName();
 </script>
 
 <style scoped>

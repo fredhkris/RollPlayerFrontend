@@ -1,10 +1,17 @@
 <template>
   <div v-if="isLoggedIn" id="session-user" class="user-badge d-inline-flex align-items-center gap-2">
-    <span class="user-avatar d-inline-flex align-items-center justify-content-center rounded-circle" aria-hidden="true">
-      <PlayerIcon />
-    </span>
-    <span class="visually-hidden">Logget ind som</span>
-    <span id="session-username" class="user-name" :title="`Logget ind som ${username}`">{{ username }}</span>
+    <RouterLink
+      id="profile-link"
+      class="profile-link d-inline-flex align-items-center gap-2"
+      :to="{ name: 'profile' }"
+      :title="`Logget ind som ${username} · Se din profil`"
+    >
+      <span class="user-avatar d-inline-flex align-items-center justify-content-center rounded-circle" aria-hidden="true">
+        <PlayerIcon />
+      </span>
+      <span class="visually-hidden">Logget ind som</span>
+      <span id="session-username" class="user-name">{{ username }}</span>
+    </RouterLink>
     <button id="logout-button" type="button" class="logout-button" @click="logOut">Log ud</button>
   </div>
 </template>
@@ -47,6 +54,24 @@ function logOut() {
   height: 2rem;
   background: linear-gradient(145deg, #4f8d63, #326347);
   color: #fff;
+}
+
+.profile-link {
+  min-width: 0;
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.profile-link:hover .user-name,
+.profile-link:focus-visible .user-name {
+  color: var(--rp-accent-light);
+  text-decoration: underline;
+}
+
+.profile-link:focus-visible {
+  outline: 2px solid var(--rp-accent);
+  outline-offset: 2px;
 }
 
 .user-name {

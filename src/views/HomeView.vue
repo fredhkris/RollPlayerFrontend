@@ -7,15 +7,14 @@
         <p class="lobby-eyebrow text-uppercase small fw-semibold mb-2">Terningespil</p>
         <h1 class="display-5 fw-bold mb-3">Velkommen til RollPlay</h1>
         <p class="lobby-description lead mb-4">Opret et nyt spil, og inviter dine medspillere.</p>
-        <RouterLink class="btn rollplay-button lobby-cta d-inline-flex align-items-center gap-2" to="/games/new">
+        <RouterLink v-if="isLoggedIn" class="btn rollplay-button lobby-cta d-inline-flex align-items-center gap-2" to="/games/new">
           Opret nyt spil
           <ArrowIcon direction="right" :size="18" />
         </RouterLink>
-        <!-- Sign-up is reached from the login page ("Ny spiller? Opret en profil") -->
-        <p v-if="!isLoggedIn" class="lobby-register mt-4 mb-0">
-          Har du en profil?
-          <RouterLink id="lobby-login-link" class="lobby-register-link" to="/login">Log ind</RouterLink>
-        </p>
+        <RouterLink v-else id="lobby-login-link" class="btn rollplay-button lobby-login d-inline-flex align-items-center gap-2" to="/login">
+          Log ind for at spille
+          <ArrowIcon direction="right" :size="18" />
+        </RouterLink>
       </section>
     </div>
   </main>
@@ -53,24 +52,11 @@ const { isLoggedIn } = useSession();
   color: var(--rp-muted);
 }
 
-.lobby-cta {
+.lobby-cta,
+.lobby-login {
   padding: 0.5rem 1rem;
   border-radius: 0.85rem;
   font-size: 1.25rem;
-}
-
-.lobby-register {
-  color: var(--rp-muted);
-}
-
-.lobby-register-link {
-  color: var(--rp-accent);
-  font-weight: 600;
-}
-
-.lobby-register-link:hover,
-.lobby-register-link:focus-visible {
-  color: var(--rp-accent-light);
 }
 
 @media (max-width: 575.98px) {

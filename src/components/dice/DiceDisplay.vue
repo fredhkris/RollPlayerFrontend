@@ -8,7 +8,7 @@
         v-for="playerRoll in playerRolls"
         :key="playerRoll.playerNumber"
         class="player-die"
-        :class="`player-die-${playerRoll.playerNumber}`"
+        :class="`player-die-${playerColor(playerRoll.playerNumber)}`"
       >
         <p class="player-die-name mb-2">{{ playerLabel(playerRoll.playerNumber) }}</p>
         <div class="dice-set" :class="{ 'dice-set-four': diceCount === 4 }">
@@ -38,7 +38,7 @@
 </template>
 
 <script setup>
-import { playerLabel } from '../../game/rolls.js';
+import { playerColor, usePlayerName } from '../../game/playerNames.js';
 
 const props = defineProps({
   playerRolls: { type: Array, required: true },
@@ -57,6 +57,8 @@ function dieLabel(playerNumber, roll, index) {
     ? `${playerLabel(playerNumber)}, ${die}: ${roll.value}`
     : `Intet kast endnu for ${playerLabel(playerNumber)}, ${die}`;
 }
+
+const playerLabel = usePlayerName();
 </script>
 
 <style scoped>
@@ -98,6 +100,14 @@ function dieLabel(playerNumber, roll, index) {
   color: var(--rp-player-2);
 }
 
+.player-die-3 .player-die-name {
+  color: var(--rp-player-3);
+}
+
+.player-die-4 .player-die-name {
+  color: var(--rp-player-4);
+}
+
 .dice-set {
   display: flex;
   width: 100%;
@@ -137,6 +147,18 @@ function dieLabel(playerNumber, roll, index) {
   background: var(--rp-player-2-background);
   border-color: rgba(169, 199, 255, 0.35);
   color: var(--rp-player-2);
+}
+
+.player-die-3 .dice-result {
+  background: var(--rp-player-3-background);
+  border-color: rgba(159, 224, 166, 0.35);
+  color: var(--rp-player-3);
+}
+
+.player-die-4 .dice-result {
+  background: var(--rp-player-4-background);
+  border-color: rgba(255, 223, 122, 0.35);
+  color: var(--rp-player-4);
 }
 
 .die-number {

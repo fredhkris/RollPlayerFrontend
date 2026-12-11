@@ -21,7 +21,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { playerLabel } from '../../game/rolls.js';
+import { usePlayerName } from '../../game/playerNames.js';
 import GamePanel from './GamePanel.vue';
 
 const props = defineProps({
@@ -29,6 +29,8 @@ const props = defineProps({
 });
 
 const newestFirst = computed(() => [...props.rolls].reverse());
+
+const playerLabel = usePlayerName();
 </script>
 
 <style scoped>

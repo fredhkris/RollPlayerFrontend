@@ -1,4 +1,5 @@
 export const DICE_SIDE_OPTIONS = [4, 6, 8, 10, 12, 20];
+export const MAX_PLAYERS = 4;
 export const DEFAULT_DICE_SIDES = 6;
 
 export function isAllowedDiceSides(sides) {
@@ -29,21 +30,17 @@ export function numberThrowsPerPlayer(rolls) {
   });
 }
 
-function getRoundResult(firstRoll, secondRoll, number) {
-  const isTie = firstRoll.value === secondRoll.value;
-  const hasDifferentPlayers = firstRoll.playerNumber !== secondRoll.playerNumber;
-  const winnerPlayerNumber =
-    isTie || !hasDifferentPlayers
-      ? null
-      : firstRoll.value > secondRoll.value
-        ? firstRoll.playerNumber
-        : secondRoll.playerNumber;
+function getRoundResult(totals, number) {
+  const highest = Math.max(...totals.map((total) => total.value));
+  const leaders = totals.filter((total) => total.value === highest);
+  const isTie = leaders.length > 1;
+  const winnerPlayerNumber = isTie ? null : leaders[0].playerNumber;
 
   return {
     number,
     isTie,
     winnerPlayerNumber,
-    points: winnerPlayerNumber === null ? 0 : firstRoll.value + secondRoll.value,
+    points: isTie ? 0 : totals.reduce((sum, total) => sum + total.value, 0),
   };
 }
 
@@ -69,7 +66,7 @@ function completedRoundResults(rolls, players, diceCount) {
       value: diceByPlayer.get(player.number).reduce((sum, value) => sum + value, 0),
     }));
 
-    roundResults.push(getRoundResult(totals[0], totals[1], index + 1));
+    roundResults.push(getRoundResult(totals, index + 1));
   }
 
   return roundResults;
@@ -130,11 +127,11 @@ export function scoresFromRolls(rolls, players, diceCount = 1) {
   return scoresFromRoundResults(roundResults, players);
 }
 
-export function gameEndResult(rolls, players, { endCondition, limit, diceCount = 1 }) {
+export function gameEndResult(rolls, players, { endCondition, limit, diceCount = 1, stopped = false }) {
   const roundResults = completedRoundResults(rolls, players, diceCount);
   const roundsPlayed = roundResults.length;
 
-  if (roundsPlayed === 0) {
+  if (roundsPlayed === 0 && !stopped) {
     return null;
   }
 
@@ -146,7 +143,7 @@ export function gameEndResult(rolls, players, { endCondition, limit, diceCount =
     endCondition === 'round-limit' &&
     roundsPlayed >= limit;
 
-  if (!hasReachedTarget && !hasReachedRoundLimit) {
+  if (!hasReachedTarget && !hasReachedRoundLimit && !stopped) {
     return null;
   }
 
@@ -154,7 +151,7 @@ export function gameEndResult(rolls, players, { endCondition, limit, diceCount =
   const winners = scores.filter((player) => player.score === highestScore);
 
   return {
-    reason: hasReachedTarget ? 'target-score' : 'round-limit',
+    reason: hasReachedTarget ? 'target-score' : hasReachedRoundLimit ? 'round-limit' : 'stopped',
     roundsPlayed,
     scores,
     winnerPlayerNumber: winners.length === 1 ? winners[0].number : null,
