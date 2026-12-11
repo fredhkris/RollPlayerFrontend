@@ -6,12 +6,14 @@
 </template>
 
 <script setup>
-import { playerLabel } from '../../game/rolls.js';
+import { usePlayerName } from '../../game/playerNames.js';
 import TurnIcon from '../icons/TurnIcon.vue';
 
 defineProps({
   playerNumber: { type: Number, required: true },
 });
+
+const playerLabel = usePlayerName();
 </script>
 
 <style scoped>

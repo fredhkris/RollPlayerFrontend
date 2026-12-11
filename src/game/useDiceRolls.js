@@ -45,9 +45,10 @@ export function useDiceRolls(gameId, playerCount, diceCount = 1, sides = DEFAULT
   onUnmounted(stopPolling);
 
   const latestRoll = computed(() => rolls.value.at(-1) ?? null);
-  const currentPlayerNumber = computed(() =>
-    nextPlayerNumber(latestRoll.value, playerCount, diceCount),
-  );
+  const currentPlayerNumber = computed(() => {
+    const count = typeof playerCount === 'function' ? playerCount() : playerCount;
+    return nextPlayerNumber(latestRoll.value, count, diceCount);
+  });
 
   return { rolls, latestRoll, currentPlayerNumber, error, stopPolling };
 }

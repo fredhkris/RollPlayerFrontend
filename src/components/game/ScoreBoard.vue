@@ -6,7 +6,7 @@
         :key="player.number"
         class="player-score d-flex align-items-center gap-2 mb-2"
         :class="[
-          player.number === 1 ? 'player-one' : 'player-two',
+          playerColor(player.number) === 1 ? 'player-one' : 'player-two',
           { 'is-leading': player.number === leaderNumber },
         ]"
       >
@@ -22,7 +22,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { playerLabel } from '../../game/rolls.js';
+import { playerColor, usePlayerName } from '../../game/playerNames.js';
 import PlayerIcon from '../icons/PlayerIcon.vue';
 import GamePanel from './GamePanel.vue';
 
@@ -43,6 +43,8 @@ const leaderNumber = computed(() => {
     ? firstPlayer.number
     : null;
 });
+
+const playerLabel = usePlayerName();
 </script>
 
 <style scoped>

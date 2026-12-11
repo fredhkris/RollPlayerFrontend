@@ -8,7 +8,7 @@
         v-for="playerRoll in playerRolls"
         :key="playerRoll.playerNumber"
         class="player-die"
-        :class="`player-die-${playerRoll.playerNumber}`"
+        :class="`player-die-${playerColor(playerRoll.playerNumber)}`"
       >
         <p class="player-die-name mb-2">{{ playerLabel(playerRoll.playerNumber) }}</p>
         <div class="dice-set" :class="{ 'dice-set-four': diceCount === 4 }">
@@ -38,7 +38,7 @@
 </template>
 
 <script setup>
-import { playerLabel } from '../../game/rolls.js';
+import { playerColor, usePlayerName } from '../../game/playerNames.js';
 
 const props = defineProps({
   playerRolls: { type: Array, required: true },
@@ -57,6 +57,8 @@ function dieLabel(playerNumber, roll, index) {
     ? `${playerLabel(playerNumber)}, ${die}: ${roll.value}`
     : `Intet kast endnu for ${playerLabel(playerNumber)}, ${die}`;
 }
+
+const playerLabel = usePlayerName();
 </script>
 
 <style scoped>

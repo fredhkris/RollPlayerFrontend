@@ -12,11 +12,13 @@
 </template>
 
 <script setup>
-import { playerLabel } from '../../game/rolls.js';
+import { usePlayerName } from '../../game/playerNames.js';
 
 defineProps({
   result: { type: Object, required: true },
 });
+
+const playerLabel = usePlayerName();
 </script>
 
 <style scoped>
