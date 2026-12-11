@@ -127,11 +127,11 @@ export function scoresFromRolls(rolls, players, diceCount = 1) {
   return scoresFromRoundResults(roundResults, players);
 }
 
-export function gameEndResult(rolls, players, { endCondition, limit, diceCount = 1 }) {
+export function gameEndResult(rolls, players, { endCondition, limit, diceCount = 1, stopped = false }) {
   const roundResults = completedRoundResults(rolls, players, diceCount);
   const roundsPlayed = roundResults.length;
 
-  if (roundsPlayed === 0) {
+  if (roundsPlayed === 0 && !stopped) {
     return null;
   }
 
@@ -143,7 +143,7 @@ export function gameEndResult(rolls, players, { endCondition, limit, diceCount =
     endCondition === 'round-limit' &&
     roundsPlayed >= limit;
 
-  if (!hasReachedTarget && !hasReachedRoundLimit) {
+  if (!hasReachedTarget && !hasReachedRoundLimit && !stopped) {
     return null;
   }
 
@@ -151,7 +151,7 @@ export function gameEndResult(rolls, players, { endCondition, limit, diceCount =
   const winners = scores.filter((player) => player.score === highestScore);
 
   return {
-    reason: hasReachedTarget ? 'target-score' : 'round-limit',
+    reason: hasReachedTarget ? 'target-score' : hasReachedRoundLimit ? 'round-limit' : 'stopped',
     roundsPlayed,
     scores,
     winnerPlayerNumber: winners.length === 1 ? winners[0].number : null,

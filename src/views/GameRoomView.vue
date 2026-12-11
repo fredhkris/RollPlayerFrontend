@@ -30,6 +30,23 @@
           <template v-else>
             <RoundResultPanel :round="latestRound" />
             <TurnIndicator :player-number="currentPlayerNumber" />
+            <div v-if="isCreator" class="end-game d-flex flex-column align-items-center gap-2">
+              <template v-if="isConfirmingEnd">
+                <p class="end-game-question mb-0">Afslut spillet nu? Den med flest point vinder, og en runde i gang tæller ikke med.</p>
+                <div class="d-flex gap-2">
+                  <button id="confirm-end-game" class="btn btn-danger btn-sm" type="button" :disabled="isEndingGame" @click="endGame">
+                    {{ isEndingGame ? 'Afslutter...' : 'Ja, afslut spillet' }}
+                  </button>
+                  <button id="cancel-end-game" class="btn btn-outline-light btn-sm" type="button" :disabled="isEndingGame" @click="isConfirmingEnd = false">
+                    Fortsæt spillet
+                  </button>
+                </div>
+              </template>
+              <button v-else id="end-game-button" class="btn btn-outline-danger btn-sm" type="button" @click="isConfirmingEnd = true">
+                Afslut spil
+              </button>
+              <p v-if="endGameError" id="end-game-error" class="end-game-error mb-0" role="alert">{{ endGameError }}</p>
+            </div>
           </template>
         </div>
       </section>
@@ -48,7 +65,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import DiceDisplay from '../components/dice/DiceDisplay.vue';
 import GameEndPanel from '../components/game/GameEndPanel.vue';
@@ -69,7 +86,7 @@ import { playWinnerJingle } from '../game/jingle.js';
 import { useDiceRolls } from '../game/useDiceRolls.js';
 import { providePlayerNames } from '../game/playerNames.js';
 import { ApiError } from '../api/client.js';
-import { createGame, getGame } from '../api/diceGames.js';
+import { createGame, getGame, stopGame } from '../api/diceGames.js';
 import { saveGameResult } from '../api/history.js';
 import { useSession } from '../auth/useSession.js';
 import { gameRoomLocation } from '../router/gameRoomLocation.js';
@@ -90,6 +107,12 @@ const { isLoggedIn, token, username } = useSession();
 const resultMessage = ref('');
 const gameName = 'Standardspil';
 const gamePlayers = ref([]);
+const stoppedAt = ref(null);
+const isConfirmingEnd = ref(false);
+const isEndingGame = ref(false);
+const endGameError = ref('');
+const GAME_POLL_INTERVAL_MS = 2000;
+let gameTimer;
 
 const players = computed(() =>
   gamePlayers.value.length > 0
@@ -98,13 +121,32 @@ const players = computed(() =>
 );
 providePlayerNames(players);
 
-onMounted(async () => {
+const isCreator = computed(() => isLoggedIn.value && gamePlayers.value[0]?.username === username.value);
+
+async function loadGame() {
   try {
-    gamePlayers.value = (await getGame(props.gameId)).players ?? [];
+    const game = await getGame(props.gameId);
+    gamePlayers.value = game.players ?? [];
+    stoppedAt.value = game.stoppedAt ?? null;
   } catch (e) {
-    console.error('Kunne ikke hente spillets spillere.', e);
+    console.error('Kunne ikke hente spillet.', e);
+  }
+}
+
+function stopGamePolling() {
+  if (gameTimer !== undefined) {
+    clearInterval(gameTimer);
+    gameTimer = undefined;
+  }
+}
+
+onMounted(async () => {
+  await loadGame();
+  if (!gameEnd.value) {
+    gameTimer = setInterval(loadGame, GAME_POLL_INTERVAL_MS);
   }
 });
+onUnmounted(stopGamePolling);
 
 const { rolls, currentPlayerNumber, error, stopPolling } = useDiceRolls(
   props.gameId,
@@ -120,8 +162,44 @@ const gameEnd = computed(() => gameEndResult(rolls.value, players.value, {
   endCondition: props.endCondition,
   limit,
   diceCount: props.diceCount,
+  stopped: stoppedAt.value !== null,
 }));
 let hasPlayedJingle = false;
+let savingResult = null;
+
+function saveResultOnce(result) {
+  savingResult ??= saveResult(result);
+  return savingResult;
+}
+
+async function endGame() {
+  if (isEndingGame.value) {
+    return;
+  }
+
+  isEndingGame.value = true;
+  endGameError.value = '';
+
+  try {
+    stoppedAt.value = (await stopGame(props.gameId, token.value)).stoppedAt;
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 409) {
+      await loadGame();
+    } else {
+      endGameError.value = e instanceof ApiError && e.status === 401
+        ? 'Log ind igen for at afslutte spillet.'
+        : 'Spillet kunne ikke afsluttes. Prøv igen.';
+      isEndingGame.value = false;
+      return;
+    }
+  }
+
+  await nextTick();
+  if (gameEnd.value) {
+    await saveResultOnce(gameEnd.value);
+  }
+  await router.push({ name: 'home' });
+}
 
 async function saveResult(result) {
   const isPlayer = gamePlayers.value.some((player) => player.username === username.value);
@@ -174,7 +252,8 @@ watch(gameEnd, (result) => {
   }
 
   stopPolling();
-  saveResult(result);
+  stopGamePolling();
+  saveResultOnce(result);
 
   if (!hasPlayedJingle) {
     hasPlayedJingle = true;
@@ -236,6 +315,14 @@ watch(gameEnd, (result) => {
   text-align: center;
 }
 
+.end-game-question {
+  max-width: 24rem;
+  color: #e4e6d9;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.end-game-error,
 .rematch-error {
   color: var(--rp-error);
   text-align: center;
