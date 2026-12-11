@@ -14,6 +14,10 @@ export function getGame(gameId) {
   return request(`/api/DiceGame/${gameId}`);
 }
 
+export function stopGame(gameId, token) {
+  return request(`/api/DiceGame/${gameId}/stop`, { method: 'POST', token });
+}
+
 export async function getDiceRolls() {
   return (await request('/api/diceroll')) ?? [];
 }
