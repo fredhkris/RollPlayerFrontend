@@ -1,14 +1,17 @@
 import { request } from './client.js';
 
-export function createGame({ diceCount, sides }) {
+export function createGame({ diceCount, sides, playerIds }, token) {
   const game = {
-    players: [],
     numberOfDice: Array.from({ length: diceCount }, () => ({ sides })),
-    currentplayerId: 0,
+    playerIds,
     createdAt: new Date().toISOString(),
   };
 
-  return request('/api/DiceGame', { method: 'POST', body: game });
+  return request('/api/DiceGame', { method: 'POST', body: game, token });
+}
+
+export function getGame(gameId) {
+  return request(`/api/DiceGame/${gameId}`);
 }
 
 export async function getDiceRolls() {

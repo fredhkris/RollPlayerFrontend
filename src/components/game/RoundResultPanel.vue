@@ -4,7 +4,7 @@
     <div
       v-if="round && round.winnerPlayerNumber !== null"
       class="d-flex align-items-center gap-3"
-      :class="`winner-player-${round.winnerPlayerNumber}`"
+      :class="`winner-player-${playerColor(round.winnerPlayerNumber)}`"
     >
       <span class="winner-color-indicator rounded-circle" aria-hidden="true"></span>
       <div>
@@ -22,11 +22,13 @@
 </template>
 
 <script setup>
-import { playerLabel } from '../../game/rolls.js';
+import { playerColor, usePlayerName } from '../../game/playerNames.js';
 
 defineProps({
   round: { type: Object, default: null },
 });
+
+const playerLabel = usePlayerName();
 </script>
 
 <style scoped>
@@ -57,6 +59,14 @@ defineProps({
 
 .winner-player-2 .winner-color-indicator {
   background: var(--rp-player-2);
+}
+
+.winner-player-3 .winner-color-indicator {
+  background: var(--rp-player-3);
+}
+
+.winner-player-4 .winner-color-indicator {
+  background: var(--rp-player-4);
 }
 
 .winner-name {

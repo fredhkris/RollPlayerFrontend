@@ -47,7 +47,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import DiceDisplay from '../components/dice/DiceDisplay.vue';
 import GameEndPanel from '../components/game/GameEndPanel.vue';
@@ -66,7 +66,10 @@ import {
 } from '../game/rolls.js';
 import { playWinnerJingle } from '../game/jingle.js';
 import { useDiceRolls } from '../game/useDiceRolls.js';
-import { createGame } from '../api/diceGames.js';
+import { providePlayerNames } from '../game/playerNames.js';
+import { ApiError } from '../api/client.js';
+import { createGame, getGame } from '../api/diceGames.js';
+import { useSession } from '../auth/useSession.js';
 import { gameRoomLocation } from '../router/gameRoomLocation.js';
 
 const props = defineProps({
@@ -81,23 +84,36 @@ const props = defineProps({
 const router = useRouter();
 const isCreatingRematch = ref(false);
 const rematchError = ref('');
+const { token } = useSession();
 const gameName = 'Standardspil';
-const players = [
-  { number: 1, score: 0 },
-  { number: 2, score: 0 },
-];
+const gamePlayers = ref([]);
+
+const players = computed(() =>
+  gamePlayers.value.length > 0
+    ? gamePlayers.value.map((user, index) => ({ number: index + 1, id: user.id, name: user.username, score: 0 }))
+    : [{ number: 1, score: 0 }, { number: 2, score: 0 }],
+);
+providePlayerNames(players);
+
+onMounted(async () => {
+  try {
+    gamePlayers.value = (await getGame(props.gameId)).players ?? [];
+  } catch (e) {
+    console.error('Kunne ikke hente spillets spillere.', e);
+  }
+});
 
 const { rolls, currentPlayerNumber, error, stopPolling } = useDiceRolls(
   props.gameId,
-  players.length,
+  () => players.value.length,
   props.diceCount,
   props.sides,
 );
 const limit = props.endCondition === 'round-limit' ? props.roundLimit : props.targetScore;
-const playersWithScores = computed(() => scoresFromRolls(rolls.value, players, props.diceCount));
-const latestRound = computed(() => latestRoundResult(rolls.value, props.diceCount, players));
-const latestRolls = computed(() => latestRollsByPlayer(rolls.value, players, props.diceCount));
-const gameEnd = computed(() => gameEndResult(rolls.value, players, {
+const playersWithScores = computed(() => scoresFromRolls(rolls.value, players.value, props.diceCount));
+const latestRound = computed(() => latestRoundResult(rolls.value, props.diceCount, players.value));
+const latestRolls = computed(() => latestRollsByPlayer(rolls.value, players.value, props.diceCount));
+const gameEnd = computed(() => gameEndResult(rolls.value, players.value, {
   endCondition: props.endCondition,
   limit,
   diceCount: props.diceCount,
@@ -114,11 +130,16 @@ async function startRematch() {
 
   try {
     const { diceCount, sides, endCondition } = props;
-    const game = await createGame({ diceCount, sides });
+    const playerIds = players.value.map((player) => player.id).filter((id) => id !== undefined);
+    const game = await createGame({ diceCount, sides, playerIds }, token.value);
 
     await router.push(gameRoomLocation(game.id, { endCondition, limit, diceCount, sides }));
   } catch (error) {
-    rematchError.value = error.message;
+    if (error instanceof ApiError && error.status === 401) {
+      rematchError.value = 'Log ind for at starte en revanche.';
+    } else {
+      rematchError.value = error instanceof ApiError && error.status === 400 && error.detail ? error.detail : error.message;
+    }
   } finally {
     isCreatingRematch.value = false;
   }

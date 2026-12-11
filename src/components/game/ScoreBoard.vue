@@ -6,7 +6,7 @@
         :key="player.number"
         class="player-score d-flex align-items-center gap-2 mb-2"
         :class="[
-          player.number === 1 ? 'player-one' : 'player-two',
+          `player-color-${playerColor(player.number)}`,
           { 'is-leading': player.number === leaderNumber },
         ]"
       >
@@ -22,7 +22,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { playerLabel } from '../../game/rolls.js';
+import { playerColor, usePlayerName } from '../../game/playerNames.js';
 import PlayerIcon from '../icons/PlayerIcon.vue';
 import GamePanel from './GamePanel.vue';
 
@@ -43,6 +43,8 @@ const leaderNumber = computed(() => {
     ? firstPlayer.number
     : null;
 });
+
+const playerLabel = usePlayerName();
 </script>
 
 <style scoped>
@@ -62,14 +64,24 @@ const leaderNumber = computed(() => {
   box-shadow: 0 0 0 1px rgba(132, 174, 139, 0.3);
 }
 
-.player-one {
+.player-color-1 {
   background: var(--rp-player-1-background);
   color: var(--rp-player-1);
 }
 
-.player-two {
+.player-color-2 {
   background: var(--rp-player-2-background);
   color: var(--rp-player-2);
+}
+
+.player-color-3 {
+  background: var(--rp-player-3-background);
+  color: var(--rp-player-3);
+}
+
+.player-color-4 {
+  background: var(--rp-player-4-background);
+  color: var(--rp-player-4);
 }
 
 .player-icon {
